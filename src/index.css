@@ -1,96 +1,268 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
-
 @layer base {
+  /* ═══════════════════════════════════════════
+     NEON NOIR — Default Theme (Black + Neon Green)
+     ═══════════════════════════════════════════ */
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --font-heading: 'Space Grotesk', sans-serif;
+    --font-body: 'Outfit', sans-serif;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --background: 225 30% 3.5%;
+    --foreground: 0 0% 95%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --card: 225 25% 6%;
+    --card-foreground: 0 0% 95%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    --popover: 225 25% 6%;
+    --popover-foreground: 0 0% 95%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --primary: 155 100% 42%;
+    --primary-foreground: 225 30% 3.5%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --secondary: 225 20% 10%;
+    --secondary-foreground: 0 0% 90%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --muted: 225 15% 13%;
+    --muted-foreground: 225 10% 50%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --accent: 155 70% 30%;
+    --accent-foreground: 0 0% 95%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --destructive: 0 72% 50%;
+    --destructive-foreground: 0 0% 95%;
 
-    --radius: 0.5rem;
+    --border: 225 15% 14%;
+    --input: 225 15% 14%;
+    --ring: 155 100% 42%;
 
-    --sidebar-background: 0 0% 98%;
+    --radius: 0.75rem;
 
-    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-background: 225 25% 5%;
+    --sidebar-foreground: 0 0% 85%;
+    --sidebar-primary: 155 100% 42%;
+    --sidebar-primary-foreground: 225 30% 3.5%;
+    --sidebar-accent: 225 20% 10%;
+    --sidebar-accent-foreground: 0 0% 90%;
+    --sidebar-border: 225 15% 12%;
+    --sidebar-ring: 155 100% 42%;
 
-    --sidebar-primary: 240 5.9% 10%;
-
-    --sidebar-primary-foreground: 0 0% 98%;
-
-    --sidebar-accent: 240 4.8% 95.9%;
-
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    /* Custom tokens */
+    --glow: 155 100% 42%;
+    --surface: 225 20% 8%;
+    --surface-hover: 225 20% 12%;
+    --gradient-primary: linear-gradient(135deg, hsl(155 100% 42%), hsl(155 80% 30%));
+    --gradient-accent: linear-gradient(135deg, hsl(155 100% 42%), hsl(180 90% 35%));
+    --gradient-bg: radial-gradient(ellipse at 20% 50%, hsl(155 100% 42% / 0.06) 0%, transparent 50%);
+    --shadow-glow: 0 0 30px hsl(155 100% 42% / 0.15);
+    --shadow-card: 0 4px 24px hsl(225 30% 2% / 0.5);
+    --glass: hsl(225 25% 8% / 0.7);
+    --glass-border: hsl(225 15% 18% / 0.5);
+    --player-height: 5.5rem;
   }
 
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
+  /* ═══════════════════════════════════════════
+     AURORA — Purple / Blue / Pink
+     ═══════════════════════════════════════════ */
+  .theme-aurora {
+    --background: 260 35% 4%;
+    --foreground: 270 20% 95%;
 
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
+    --card: 260 30% 7%;
+    --card-foreground: 270 20% 95%;
 
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 260 30% 7%;
+    --popover-foreground: 270 20% 95%;
 
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    --primary: 270 80% 65%;
+    --primary-foreground: 260 35% 4%;
 
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 260 25% 12%;
+    --secondary-foreground: 270 20% 90%;
 
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --muted: 260 20% 14%;
+    --muted-foreground: 260 15% 50%;
 
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 200 85% 55%;
+    --accent-foreground: 260 35% 4%;
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
+    --border: 260 20% 15%;
+    --input: 260 20% 15%;
+    --ring: 270 80% 65%;
 
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-background: 260 30% 5%;
+    --sidebar-foreground: 270 15% 85%;
+    --sidebar-primary: 270 80% 65%;
+    --sidebar-primary-foreground: 260 35% 4%;
+    --sidebar-accent: 260 25% 12%;
+    --sidebar-accent-foreground: 270 20% 90%;
+    --sidebar-border: 260 20% 13%;
+    --sidebar-ring: 270 80% 65%;
+
+    --glow: 270 80% 65%;
+    --surface: 260 25% 9%;
+    --surface-hover: 260 25% 13%;
+    --gradient-primary: linear-gradient(135deg, hsl(270 80% 65%), hsl(320 70% 55%));
+    --gradient-accent: linear-gradient(135deg, hsl(200 85% 55%), hsl(270 80% 65%));
+    --gradient-bg: radial-gradient(ellipse at 20% 50%, hsl(270 80% 65% / 0.06) 0%, transparent 50%);
+    --shadow-glow: 0 0 30px hsl(270 80% 65% / 0.15);
+    --shadow-card: 0 4px 24px hsl(260 35% 2% / 0.5);
+    --glass: hsl(260 30% 8% / 0.7);
+    --glass-border: hsl(260 20% 20% / 0.5);
+  }
+
+  /* ═══════════════════════════════════════════
+     SOLAR — Orange / Yellow
+     ═══════════════════════════════════════════ */
+  .theme-solar {
+    --background: 20 40% 4%;
+    --foreground: 30 30% 95%;
+
+    --card: 20 35% 7%;
+    --card-foreground: 30 30% 95%;
+
+    --popover: 20 35% 7%;
+    --popover-foreground: 30 30% 95%;
+
+    --primary: 35 95% 55%;
+    --primary-foreground: 20 40% 4%;
+
+    --secondary: 20 25% 12%;
+    --secondary-foreground: 30 20% 90%;
+
+    --muted: 20 20% 14%;
+    --muted-foreground: 20 15% 50%;
+
+    --accent: 45 100% 50%;
+    --accent-foreground: 20 40% 4%;
+
+    --border: 20 20% 15%;
+    --input: 20 20% 15%;
+    --ring: 35 95% 55%;
+
+    --sidebar-background: 20 35% 5%;
+    --sidebar-foreground: 30 15% 85%;
+    --sidebar-primary: 35 95% 55%;
+    --sidebar-primary-foreground: 20 40% 4%;
+    --sidebar-accent: 20 25% 12%;
+    --sidebar-accent-foreground: 30 20% 90%;
+    --sidebar-border: 20 20% 13%;
+    --sidebar-ring: 35 95% 55%;
+
+    --glow: 35 95% 55%;
+    --surface: 20 25% 9%;
+    --surface-hover: 20 25% 13%;
+    --gradient-primary: linear-gradient(135deg, hsl(35 95% 55%), hsl(15 90% 50%));
+    --gradient-accent: linear-gradient(135deg, hsl(45 100% 50%), hsl(35 95% 55%));
+    --gradient-bg: radial-gradient(ellipse at 20% 50%, hsl(35 95% 55% / 0.06) 0%, transparent 50%);
+    --shadow-glow: 0 0 30px hsl(35 95% 55% / 0.15);
+    --shadow-card: 0 4px 24px hsl(20 40% 2% / 0.5);
+    --glass: hsl(20 35% 8% / 0.7);
+    --glass-border: hsl(20 20% 20% / 0.5);
+  }
+
+  /* ═══════════════════════════════════════════
+     FOREST — Green / Earth tones
+     ═══════════════════════════════════════════ */
+  .theme-forest {
+    --background: 150 25% 4%;
+    --foreground: 100 15% 92%;
+
+    --card: 150 20% 7%;
+    --card-foreground: 100 15% 92%;
+
+    --popover: 150 20% 7%;
+    --popover-foreground: 100 15% 92%;
+
+    --primary: 140 50% 42%;
+    --primary-foreground: 150 25% 4%;
+
+    --secondary: 150 18% 12%;
+    --secondary-foreground: 100 15% 88%;
+
+    --muted: 150 15% 14%;
+    --muted-foreground: 150 10% 48%;
+
+    --accent: 80 45% 40%;
+    --accent-foreground: 150 25% 4%;
+
+    --border: 150 15% 15%;
+    --input: 150 15% 15%;
+    --ring: 140 50% 42%;
+
+    --sidebar-background: 150 20% 5%;
+    --sidebar-foreground: 100 10% 82%;
+    --sidebar-primary: 140 50% 42%;
+    --sidebar-primary-foreground: 150 25% 4%;
+    --sidebar-accent: 150 18% 12%;
+    --sidebar-accent-foreground: 100 15% 88%;
+    --sidebar-border: 150 15% 13%;
+    --sidebar-ring: 140 50% 42%;
+
+    --glow: 140 50% 42%;
+    --surface: 150 18% 9%;
+    --surface-hover: 150 18% 13%;
+    --gradient-primary: linear-gradient(135deg, hsl(140 50% 42%), hsl(100 40% 35%));
+    --gradient-accent: linear-gradient(135deg, hsl(80 45% 40%), hsl(140 50% 42%));
+    --gradient-bg: radial-gradient(ellipse at 20% 50%, hsl(140 50% 42% / 0.06) 0%, transparent 50%);
+    --shadow-glow: 0 0 30px hsl(140 50% 42% / 0.15);
+    --shadow-card: 0 4px 24px hsl(150 25% 2% / 0.5);
+    --glass: hsl(150 20% 8% / 0.7);
+    --glass-border: hsl(150 15% 20% / 0.5);
+  }
+
+  /* ═══════════════════════════════════════════
+     MONO PRO — Minimal Grayscale
+     ═══════════════════════════════════════════ */
+  .theme-mono {
+    --background: 0 0% 4%;
+    --foreground: 0 0% 92%;
+
+    --card: 0 0% 7%;
+    --card-foreground: 0 0% 92%;
+
+    --popover: 0 0% 7%;
+    --popover-foreground: 0 0% 92%;
+
+    --primary: 0 0% 85%;
+    --primary-foreground: 0 0% 4%;
+
+    --secondary: 0 0% 12%;
+    --secondary-foreground: 0 0% 88%;
+
+    --muted: 0 0% 14%;
+    --muted-foreground: 0 0% 48%;
+
+    --accent: 0 0% 70%;
+    --accent-foreground: 0 0% 4%;
+
+    --border: 0 0% 15%;
+    --input: 0 0% 15%;
+    --ring: 0 0% 85%;
+
+    --sidebar-background: 0 0% 5%;
+    --sidebar-foreground: 0 0% 82%;
+    --sidebar-primary: 0 0% 85%;
+    --sidebar-primary-foreground: 0 0% 4%;
+    --sidebar-accent: 0 0% 12%;
+    --sidebar-accent-foreground: 0 0% 88%;
+    --sidebar-border: 0 0% 13%;
+    --sidebar-ring: 0 0% 85%;
+
+    --glow: 0 0% 85%;
+    --surface: 0 0% 9%;
+    --surface-hover: 0 0% 13%;
+    --gradient-primary: linear-gradient(135deg, hsl(0 0% 85%), hsl(0 0% 65%));
+    --gradient-accent: linear-gradient(135deg, hsl(0 0% 70%), hsl(0 0% 85%));
+    --gradient-bg: radial-gradient(ellipse at 20% 50%, hsl(0 0% 85% / 0.04) 0%, transparent 50%);
+    --shadow-glow: 0 0 30px hsl(0 0% 85% / 0.08);
+    --shadow-card: 0 4px 24px hsl(0 0% 0% / 0.5);
+    --glass: hsl(0 0% 8% / 0.7);
+    --glass-border: hsl(0 0% 20% / 0.5);
   }
 }
 
@@ -100,6 +272,101 @@ All colors MUST be HSL.
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-body);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+  }
+}
+
+@layer components {
+  .glass-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
+  .glow-text {
+    text-shadow: 0 0 20px hsl(var(--glow) / 0.4);
+  }
+
+  .glow-border {
+    box-shadow: var(--shadow-glow);
+  }
+
+  .gradient-primary {
+    background: var(--gradient-primary);
+  }
+
+  .gradient-accent {
+    background: var(--gradient-accent);
+  }
+
+  .gradient-bg {
+    background-image: var(--gradient-bg);
+  }
+
+  .hover-lift {
+    @apply transition-all duration-300;
+  }
+  .hover-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-glow);
+  }
+
+  .text-gradient {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: hsl(var(--background));
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted));
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground));
+  }
+
+  /* Visualizer bars */
+  @keyframes visualizer-bar {
+    0%, 100% { height: 20%; }
+    50% { height: 100%; }
+  }
+
+  .visualizer-bar {
+    animation: visualizer-bar var(--duration, 0.8s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+  }
+
+  /* Pulse glow */
+  @keyframes pulse-glow {
+    0%, 100% { opacity: 0.4; transform: scale(1); }
+    50% { opacity: 0.8; transform: scale(1.05); }
+  }
+
+  .pulse-glow {
+    animation: pulse-glow 3s ease-in-out infinite;
+  }
+
+  /* Float animation */
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .animate-float {
+    animation: float 4s ease-in-out infinite;
   }
 }
