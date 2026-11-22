@@ -1,0 +1,60 @@
+import { z } from "zod";
+import { cssGradient, paginationQuery, slugId } from "./common.js";
+
+const currentYear = new Date().getFullYear();
+
+export const SONG_SORTS = ["popular", "newest", "title", "duration"] as const;
+
+export const songQuery = paginationQuery.extend({
+  q: z.string().trim().max(100).optional(),
+  genre: z.string().trim().max(50).optional(),
+  mood: z.string().trim().max(60).optional(),
+  artistId: z.string().trim().max(100).optional(),
+  sort: z.enum(SONG_SORTS).default("popular"),
+  limit: z.coerce.number().int().min(1).max(100).default(100),
+});
+
+const songFields = {
+  title: z.string().trim().min(1).max(150),
+  artistId: z.string().trim().min(1).max(100),
+  album: z.string().trim().min(1).max(150),
+  duration: z.number().int().min(1).max(60 * 60 * 3),
+  coverGradient: cssGradient,
+  genre: z.string().trim().min(1).max(50),
+  moods: z.array(slugId).max(10).default([]),
+  year: z.number().int().min(1900).max(currentYear + 1),
+};
+
+export const createSongSchema = z.object({ id: slugId.optional(), ...songFields, plays: z.number().int().min(0).default(0) }).strict();
+export const updateSongSchema = z
+  .object({ ...songFields, plays: z.number().int().min(0) })
+  .partial()
+  .strict()
+  .refine((v) => Object.keys(v).length > 0, "Provide at least one field to update");
+
+const artistFields = {
+  name: z.string().trim().min(1).max(100),
+  genre: z.string().trim().min(1).max(50),
+  avatarGradient: cssGradient,
+  monthlyListeners: z.number().int().min(0).default(0),
+};
+export const createArtistSchema = z.object({ id: slugId.optional(), ...artistFields }).strict();
+export const updateArtistSchema = z
+  .object(artistFields)
+  .partial()
+  .strict()
+  .refine((v) => Object.keys(v).length > 0, "Provide at least one field to update");
+
+const moodFields = {
+  name: z.string().trim().min(1).max(40),
+  emoji: z.string().trim().min(1).max(16),
+  description: z.string().trim().max(200).default(""),
+  gradient: cssGradient,
+  order: z.number().int().min(0).max(1000).default(0),
+};
+export const createMoodSchema = z.object({ id: slugId, ...moodFields }).strict();
+export const updateMoodSchema = z
+  .object(moodFields)
+  .partial()
+  .strict()
+  .refine((v) => Object.keys(v).length > 0, "Provide at least one field to update");

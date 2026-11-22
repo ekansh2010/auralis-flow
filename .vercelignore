@@ -1,0 +1,7 @@
+node_modules
+frontend/dist
+.esm-check
+coverage
+.env
+.env.local
+*.log
