@@ -15,9 +15,9 @@ describe("app infrastructure", () => {
   });
 
   it("returns JSON 404 for unknown API routes", async () => {
-    const res = await api().get("/api/does-not-exist");
+    const res = await api().get("/api/does-not-exist?path=does-not-exist");
     expect(res.status).toBe(404);
-    expect(res.body.error).toMatch(/not found/i);
+    expect(res.body).toEqual({ error: "Route GET /api/does-not-exist not found" });
   });
 
   it("rejects malformed JSON with 400", async () => {

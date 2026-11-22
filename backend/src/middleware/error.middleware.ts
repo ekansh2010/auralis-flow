@@ -6,7 +6,9 @@ import { logger } from "../utils/logger.js";
 
 /** JSON 404 for unknown API routes (instead of falling through to the SPA). */
 export const apiNotFound = (req: Request, _res: Response, next: NextFunction) => {
-  next(HttpError.notFound(`Route ${req.method} ${req.originalUrl} not found`));
+  // Report the path only: on Vercel the rewrite appends internal query params to originalUrl.
+  const pathname = req.originalUrl.split("?")[0];
+  next(HttpError.notFound(`Route ${req.method} ${pathname} not found`));
 };
 
 const isBodyParserError = (err: unknown): err is { type: string; status: number } =>
