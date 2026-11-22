@@ -5,7 +5,7 @@ import compression from "compression";
 import fs from "fs";
 import path from "path";
 import { env, isProd, isTest } from "./config/env.js";
-import { connectDb, isDbConnected } from "./database/connection.js";
+import { connectDb, isDbConnected, waitForDb } from "./database/connection.js";
 import authRoutes from "./routes/auth.routes.js";
 import songRoutes from "./routes/songs.routes.js";
 import playlistRoutes from "./routes/playlists.routes.js";
@@ -62,8 +62,7 @@ export const createApp = (options: AppOptions = {}): Express => {
   const health = async (_req: Request, res: Response) => {
     // On a cold serverless instance nothing has connected yet; try once so the
     // probe reports real database reachability instead of "not attempted".
-    if (autoConnect && !isDbConnected()) await connectDb().catch(() => undefined);
-    const db = isDbConnected();
+    const db = autoConnect ? await waitForDb() : isDbConnected();
     res
       .status(db ? 200 : 503)
       .set("Cache-Control", "no-store")
