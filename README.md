@@ -126,10 +126,10 @@ Errors are thrown as `HttpError` (or Zod/Mongoose errors) and converted by one e
 
 | Suite | Files | Tests |
 | --- | --- | --- |
-| Backend integration (supertest + in-memory MongoDB): app, auth, songs, catalog (artists/moods/stats), playlists, library (likes/history/stats/recommendations), admin, seed, static hosting, music (sync idempotency, visibility, Jamendo preference, live search, cron 401, admin sync) | 10 | 107 |
+| Backend integration (supertest + in-memory MongoDB): app, auth, songs, catalog (artists/moods/stats), playlists, library (likes/history/stats/recommendations), admin, seed, static hosting, music (sync idempotency, visibility, Jamendo preference, live search, cron 401, admin sync) | 10 | 108 |
 | Backend unit: env validation, helpers/JWT/CORS, Zod schemas, music (fixture-based mappers, keyless Jamendo, retry/backoff/timeout, rate limiter, mood inference, sync plans) | 4 | 49 |
 | Frontend: API client, formatting/validation/retry policy, player state machine, real `<audio>` player with mocked HTMLMediaElement, components & pages (MoodCard, MoodSelector, Auth) | 6 | 42 |
-| **Total** | **20** | **198** |
+| **Total** | **20** | **199** |
 
 ```bash
 npm test                # backend + frontend

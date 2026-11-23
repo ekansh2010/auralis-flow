@@ -97,9 +97,15 @@ export const searchSongs = async (params: SongSearch) => {
   if (params.mood) filter.moods = params.mood;
   if (params.artistId) filter.artistId = params.artistId;
   if (params.q) {
-    const rx = new RegExp(escapeRegex(params.q), "i");
-    const matchingArtists = await Artist.find({ name: rx }, { id: 1 }).lean();
-    filter.$or = [{ title: rx }, { album: rx }, { genre: rx }, { tags: rx }, { artistId: { $in: matchingArtists.map((a) => a.id) } }];
+    // Every word must match some field, so "norwegian wood beatles" finds a title + artist combination.
+    const words = [...new Set(params.q.split(/\s+/).filter(Boolean))].slice(0, 6);
+    filter.$and = await Promise.all(
+      words.map(async (word) => {
+        const rx = new RegExp(escapeRegex(word), "i");
+        const matchingArtists = await Artist.find({ name: rx }, { id: 1 }).lean();
+        return { $or: [{ title: rx }, { album: rx }, { genre: rx }, { tags: rx }, { artistId: { $in: matchingArtists.map((a) => a.id) } }] };
+      }),
+    );
   }
 
   const [docs, total] = await Promise.all([

@@ -149,6 +149,13 @@ describe("live search fallback", () => {
     expect(res.body.total).toBe(0);
   });
 
+  it("matches multi-word queries across title and artist", async () => {
+    await upsertTracks(mapItunesResults(itunesFixture.results));
+    const res = await api().get("/api/songs").query({ q: "morning sunny" });
+    expect(res.body.items.map((s: { title: string }) => s.title)).toEqual(["Morning Glow"]);
+    expect((await api().get("/api/songs").query({ q: "morning lofi" })).body.total).toBe(0);
+  });
+
   it("is skipped when disabled", async () => {
     await api().get("/api/songs").query({ q: "morning glow" });
     expect(itunesFetch).not.toHaveBeenCalled();
