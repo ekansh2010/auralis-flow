@@ -2,6 +2,8 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { usePlayer } from '@/contexts/PlayerContext';
 import { Play, Pause, SkipForward, Heart, X, Minus } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import Artwork from '@/components/Artwork';
+import { SourceBadge } from '@/components/SourceBadge';
 
 const FloatingMiniPlayer = () => {
   const {
@@ -102,12 +104,10 @@ const FloatingMiniPlayer = () => {
               {/* Current song */}
               <div className="p-4">
                 <div className="flex items-center gap-3">
-                  <div
-                    className="h-14 w-14 rounded-lg flex-shrink-0"
-                    style={{ background: currentSong.coverGradient }}
-                  />
+                  <Artwork song={currentSong} thumb className="h-14 w-14 rounded-lg flex-shrink-0" />
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium text-foreground truncate">{currentSong.title}</p>
+                    <SourceBadge song={currentSong} />
                     <p className="text-xs text-muted-foreground truncate">{currentSong.artist}</p>
                     {/* Progress */}
                     <div className="mt-2 h-1 bg-muted rounded-full overflow-hidden">
@@ -146,10 +146,7 @@ const FloatingMiniPlayer = () => {
               <div className="border-t border-border px-4 py-3">
                 <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-2">Up Next</p>
                 <div className="flex items-center gap-2">
-                  <div
-                    className="h-8 w-8 rounded flex-shrink-0"
-                    style={{ background: nextPredicted.coverGradient }}
-                  />
+                  <Artwork song={nextPredicted} thumb className="h-8 w-8 rounded flex-shrink-0" />
                   <div className="min-w-0">
                     <p className="text-xs font-medium text-foreground truncate">{nextPredicted.title}</p>
                     <p className="text-[11px] text-muted-foreground truncate">{nextPredicted.artist}</p>
@@ -162,10 +159,7 @@ const FloatingMiniPlayer = () => {
 
           {isMinimized && (
             <div className="flex items-center gap-2 px-3 py-2">
-              <div
-                className="h-8 w-8 rounded flex-shrink-0"
-                style={{ background: currentSong.coverGradient }}
-              />
+              <Artwork song={currentSong} thumb className="h-8 w-8 rounded flex-shrink-0" />
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-medium text-foreground truncate">{currentSong.title}</p>
               </div>

@@ -10,6 +10,7 @@ import authRoutes from "./routes/auth.routes.js";
 import songRoutes from "./routes/songs.routes.js";
 import playlistRoutes from "./routes/playlists.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
+import cronRoutes from "./routes/cron.routes.js";
 import { artistRouter, moodRouter, statsRouter } from "./routes/catalog.routes.js";
 import { meRouter, recommendationRouter } from "./routes/library.routes.js";
 import { apiLimiter } from "./middleware/rateLimit.middleware.js";
@@ -93,6 +94,7 @@ export const createApp = (options: AppOptions = {}): Express => {
   app.use("/api/me", meRouter);
   app.use("/api/recommendations", recommendationRouter);
   app.use("/api/admin", adminRoutes);
+  app.use("/api/cron", cronRoutes);
   app.use("/api", apiNotFound);
 
   // Optional SPA hosting for single-server deployments (Docker/Render/Railway).

@@ -6,6 +6,8 @@ import { usePlayer } from '@/contexts/PlayerContext';
 import { useGesture } from '@/hooks/useGesture';
 import { motion } from 'framer-motion';
 import { useState } from 'react';
+import Artwork from '@/components/Artwork';
+import { SourceBadge } from '@/components/SourceBadge';
 
 interface SongCardProps {
   song: Song;
@@ -48,16 +50,16 @@ const SongCard = ({ song, index = 0, variant = 'grid', showReason, reason }: Son
         {...gestureHandlers}
       >
         <span className="w-6 text-sm text-muted-foreground text-right">{index + 1}</span>
-        <div
-          className="h-10 w-10 rounded flex-shrink-0 relative"
-          style={{ background: song.coverGradient }}
-        >
+        <Artwork song={song} thumb className="h-10 w-10 rounded flex-shrink-0">
           <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-background/40 rounded">
             <Play className="h-4 w-4 text-foreground" />
           </div>
-        </div>
+        </Artwork>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium text-foreground truncate">{song.title}</p>
+          <div className="flex items-center gap-1.5 min-w-0">
+            <p className="text-sm font-medium text-foreground truncate">{song.title}</p>
+            <SourceBadge song={song} />
+          </div>
           <p className="text-xs text-muted-foreground truncate">{song.artist}</p>
         </div>
         <span className="hidden sm:block text-xs text-muted-foreground">{song.album}</span>
@@ -84,7 +86,7 @@ const SongCard = ({ song, index = 0, variant = 'grid', showReason, reason }: Son
         className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-surface-hover transition-colors cursor-pointer group"
         onClick={() => playSong(song)}
       >
-        <div className="h-9 w-9 rounded flex-shrink-0" style={{ background: song.coverGradient }} />
+        <Artwork song={song} thumb className="h-9 w-9 rounded flex-shrink-0" />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium text-foreground truncate">{song.title}</p>
           <p className="text-[11px] text-muted-foreground truncate">{song.artist}</p>
@@ -122,15 +124,13 @@ const SongCard = ({ song, index = 0, variant = 'grid', showReason, reason }: Son
       )}
 
       {/* Cover art */}
-      <div
-        className="aspect-square w-full rounded-lg mb-3 relative overflow-hidden"
-        style={{ background: song.coverGradient }}
-      >
+      <Artwork song={song} className="aspect-square w-full rounded-lg mb-3">
+        <SourceBadge song={song} className="absolute top-2 left-2 bg-background/70 backdrop-blur-sm" />
         {/* Play button overlay */}
         <div className="absolute bottom-2 right-2 flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all shadow-lg">
           <Play className="h-4 w-4 ml-0.5" />
         </div>
-      </div>
+      </Artwork>
 
       {/* Info */}
       <p className="text-sm font-medium text-foreground truncate">{song.title}</p>

@@ -7,6 +7,8 @@ import { api } from '@/lib/api';
 import { formatPlays } from '@/lib/format';
 import SongCard from '@/components/SongCard';
 import Visualizer from '@/components/Visualizer';
+import Artwork from '@/components/Artwork';
+import { Attribution, SourceBadge } from '@/components/SourceBadge';
 import { ErrorState, GridSkeleton } from '@/components/QueryStatus';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
@@ -79,7 +81,7 @@ const Home = () => {
               onClick={() => playQueue(quickPlay, i)}
               className="flex items-center gap-3 rounded-lg bg-surface hover:bg-surface-hover transition-colors overflow-hidden group"
             >
-              <div className="h-14 w-14 flex-shrink-0" style={{ background: song.coverGradient }} />
+              <Artwork song={song} thumb className="h-14 w-14 flex-shrink-0" />
               <span className="text-sm font-medium text-foreground truncate pr-3">{song.title}</span>
               <div className="ml-auto pr-3 opacity-0 group-hover:opacity-100 transition-opacity">
                 <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground">
@@ -103,11 +105,15 @@ const Home = () => {
           className="mb-10 rounded-2xl glass-card p-6 overflow-hidden"
         >
           <div className="flex items-center gap-4 mb-4">
-            <div className="h-16 w-16 rounded-xl flex-shrink-0" style={{ background: currentSong.coverGradient }} />
-            <div>
+            <Artwork song={currentSong} className="h-16 w-16 rounded-xl flex-shrink-0" />
+            <div className="min-w-0">
               <p className="text-xs text-primary font-medium uppercase tracking-wider">Now Playing</p>
-              <p className="font-heading text-lg font-bold text-foreground">{currentSong.title}</p>
+              <div className="flex items-center gap-2">
+                <p className="font-heading text-lg font-bold text-foreground truncate">{currentSong.title}</p>
+                <SourceBadge song={currentSong} />
+              </div>
               <p className="text-sm text-muted-foreground">{currentSong.artist}</p>
+              <Attribution song={currentSong} />
             </div>
           </div>
           <div className="h-16">
@@ -187,9 +193,13 @@ const Home = () => {
               onClick={() => playArtist(artist.id)}
               className="flex flex-col items-center gap-2 flex-shrink-0 cursor-pointer group"
             >
-              <div className="h-28 w-28 rounded-full group-hover:scale-105 transition-transform" style={{ background: artist.avatarGradient }} />
-              <p className="text-sm font-medium text-foreground">{artist.name}</p>
-              <p className="text-[11px] text-muted-foreground">{formatPlays(artist.monthlyListeners)} listeners</p>
+              <div className="h-28 w-28 rounded-full overflow-hidden group-hover:scale-105 transition-transform" style={{ background: artist.avatarGradient }}>
+                {artist.imageUrl && <img src={artist.imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover" />}
+              </div>
+              <p className="text-sm font-medium text-foreground max-w-[7rem] truncate">{artist.name}</p>
+              <p className="text-[11px] text-muted-foreground">
+                {artist.monthlyListeners > 0 ? `${formatPlays(artist.monthlyListeners)} listeners` : `${artist.songCount ?? 0} tracks`}
+              </p>
             </motion.button>
           ))}
         </div>

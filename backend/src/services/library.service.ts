@@ -1,6 +1,6 @@
 import { Like, Play, Song, Playlist, Artist, ISong } from "../models/index.js";
 import { HttpError } from "../utils/httpError.js";
-import { findSongsByIds, serializeSongs } from "./song.service.js";
+import { findSongsByIds, serializeSongs, visibleSongFilter } from "./song.service.js";
 import type { PublicSong } from "./serializers.js";
 
 export const assertSongExists = async (songId: string): Promise<void> => {
@@ -106,9 +106,17 @@ const POPULAR_REASONS = ["Trending this week", "Popular right now", "Listeners l
  * back to popularity for anonymous or brand-new users.
  */
 export const recommendations = async (userId: string | undefined, limit: number): Promise<Recommendation[]> => {
-  const catalog = await Song.find({}).lean();
+  const catalog = await Song.find(await visibleSongFilter()).lean();
   if (catalog.length === 0) return [];
   const maxPlays = Math.max(1, ...catalog.map((s) => s.plays));
+  // Provider popularity scales differ (Jamendo listen counts vs iTunes rank), so normalise per source.
+  const maxPopularity = new Map<string, number>();
+  for (const s of catalog) {
+    const key = s.source ?? "demo";
+    maxPopularity.set(key, Math.max(maxPopularity.get(key) ?? 1, s.popularity ?? 0));
+  }
+  const popularityOf = (s: ISong) =>
+    s.plays / maxPlays + ((s.popularity ?? 0) / (maxPopularity.get(s.source ?? "demo") ?? 1)) * 0.5 + (s.sourceRank ?? 0) * 0.1;
 
   let likedIds = new Set<string>();
   const genreW = new Map<string, number>();
@@ -134,20 +142,27 @@ export const recommendations = async (userId: string | undefined, limit: number)
   }
 
   const personalised = genreW.size > 0;
-  const scored = catalog
+  const scoredAll = catalog
     .filter((s) => !likedIds.has(s.id))
     .map((s) => {
       const g = genreW.get(s.genre) ?? 0;
       const a = artistW.get(s.artistId) ?? 0;
       const m = s.moods.reduce((acc, mood) => acc + (moodW.get(mood) ?? 0), 0);
-      const pop = s.plays / maxPlays;
+      const pop = popularityOf(s);
       const score = personalised ? a * 3 + g * 2 + m * 0.5 + pop : pop;
       const reason: "artist" | "genre" | "mood" | "popular" =
         personalised && a > 0 ? "artist" : personalised && g > 0 ? "genre" : personalised && m > 0 ? "mood" : "popular";
       return { song: s, score, reason };
     })
-    .sort((x, y) => y.score - x.score || x.song.id.localeCompare(y.song.id))
-    .slice(0, limit);
+    .sort((x, y) => y.score - x.score || x.song.id.localeCompare(y.song.id));
+  // Keep the mix varied: at most two picks per artist (relaxed if the catalogue is tiny).
+  const perArtist = new Map<string, number>();
+  const diverse = scoredAll.filter((x) => {
+    const n = perArtist.get(x.song.artistId) ?? 0;
+    perArtist.set(x.song.artistId, n + 1);
+    return n < 2;
+  });
+  const scored = (diverse.length >= limit ? diverse : scoredAll).slice(0, limit);
 
   const serialized = await serializeSongs(scored.map((x) => x.song as ISong));
   return serialized.map((song, i) => {

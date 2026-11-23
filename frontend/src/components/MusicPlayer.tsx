@@ -6,6 +6,8 @@ import {
   Heart, Maximize2
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import Artwork from '@/components/Artwork';
+import { Attribution, SourceBadge } from '@/components/SourceBadge';
 
 const MusicPlayer = () => {
   const {
@@ -13,11 +15,10 @@ const MusicPlayer = () => {
     isShuffle, repeatMode, togglePlay, nextSong,
     prevSong, seek, setVolume, toggleShuffle,
     cycleRepeat, toggleFloating, toggleLike, isLiked,
+    currentTime, duration, isBuffering,
   } = usePlayer();
 
   if (!currentSong) return null;
-
-  const currentTime = Math.floor((progress / 100) * currentSong.duration);
 
   return (
     <AnimatePresence>
@@ -31,6 +32,11 @@ const MusicPlayer = () => {
         {/* Progress bar */}
         <div
           className="absolute top-0 left-0 right-0 h-1 cursor-pointer group"
+          role="slider"
+          aria-label="Seek"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(progress)}
           onClick={(e) => {
             const rect = e.currentTarget.getBoundingClientRect();
             const pct = ((e.clientX - rect.left) / rect.width) * 100;
@@ -48,13 +54,14 @@ const MusicPlayer = () => {
         <div className="flex items-center h-full px-4 lg:px-6 gap-4">
           {/* Song info */}
           <div className="flex items-center gap-3 min-w-0 flex-1 lg:flex-[0_0_280px]">
-            <div
-              className="h-12 w-12 rounded-lg flex-shrink-0 shadow-lg"
-              style={{ background: currentSong.coverGradient }}
-            />
+            <Artwork song={currentSong} thumb className="h-12 w-12 rounded-lg flex-shrink-0 shadow-lg" />
             <div className="min-w-0">
-              <p className="text-sm font-medium text-foreground truncate">{currentSong.title}</p>
+              <div className="flex items-center gap-1.5 min-w-0">
+                <p className="text-sm font-medium text-foreground truncate">{currentSong.title}</p>
+                <SourceBadge song={currentSong} />
+              </div>
               <p className="text-xs text-muted-foreground truncate">{currentSong.artist}</p>
+              <Attribution song={currentSong} className="hidden md:block truncate" />
             </div>
             <button
               onClick={() => toggleLike(currentSong.id)}
@@ -75,16 +82,17 @@ const MusicPlayer = () => {
               >
                 <Shuffle className="h-4 w-4" />
               </button>
-              <button onClick={prevSong} className="p-1 text-muted-foreground hover:text-foreground transition-colors">
+              <button onClick={prevSong} aria-label="Previous" className="p-1 text-muted-foreground hover:text-foreground transition-colors">
                 <SkipBack className="h-5 w-5" />
               </button>
               <button
                 onClick={togglePlay}
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-foreground text-background hover:scale-105 transition-transform"
+                aria-label={isPlaying ? 'Pause' : 'Play'}
+                className={`flex h-9 w-9 items-center justify-center rounded-full bg-foreground text-background hover:scale-105 transition-transform ${isPlaying && isBuffering ? 'animate-pulse' : ''}`}
               >
                 {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 ml-0.5" />}
               </button>
-              <button onClick={nextSong} className="p-1 text-muted-foreground hover:text-foreground transition-colors">
+              <button onClick={nextSong} aria-label="Next" className="p-1 text-muted-foreground hover:text-foreground transition-colors">
                 <SkipForward className="h-5 w-5" />
               </button>
               <button
@@ -96,10 +104,16 @@ const MusicPlayer = () => {
             </div>
             <div className="hidden lg:flex items-center gap-2 text-xs text-muted-foreground">
               <span className="w-10 text-right">{formatDuration(currentTime)}</span>
-              <div className="w-[360px] h-1 bg-muted rounded-full overflow-hidden">
+              <div
+                className="w-[360px] h-1 bg-muted rounded-full overflow-hidden cursor-pointer"
+                onClick={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  seek(((e.clientX - rect.left) / rect.width) * 100);
+                }}
+              >
                 <div className="h-full gradient-primary rounded-full" style={{ width: `${progress}%` }} />
               </div>
-              <span className="w-10">{formatDuration(currentSong.duration)}</span>
+              <span className="w-10">{formatDuration(duration)}</span>
             </div>
           </div>
 
@@ -110,11 +124,17 @@ const MusicPlayer = () => {
             </button>
             <button
               onClick={() => setVolume(volume > 0 ? 0 : 75)}
+              aria-label={volume > 0 ? 'Mute' : 'Unmute'}
               className="p-1 text-muted-foreground hover:text-foreground transition-colors"
             >
               {volume > 0 ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
             </button>
             <div
+              role="slider"
+              aria-label="Volume"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(volume)}
               className="w-24 h-1 bg-muted rounded-full cursor-pointer"
               onClick={(e) => {
                 const rect = e.currentTarget.getBoundingClientRect();

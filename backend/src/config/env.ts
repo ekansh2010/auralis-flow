@@ -28,10 +28,19 @@ const EnvSchema = z.object({
   RATE_LIMIT_ENABLED: z.string().optional(),
   TRUST_PROXY: z.coerce.number().int().min(0).default(1),
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error", "silent"]).optional(),
+  /** Jamendo API client id (optional). When set, Jamendo full-length CC tracks become the primary source. */
+  JAMENDO_CLIENT_ID: z.string().trim().optional(),
+  /** Shared secret for GET /api/cron/sync (Vercel Cron sends `Authorization: Bearer <CRON_SECRET>`). */
+  CRON_SECRET: z.string().optional(),
+  /** Query the live provider when a catalogue search finds too few results (default on, off in tests). */
+  MUSIC_LIVE_SEARCH: z.string().optional(),
+  /** iTunes storefront used for search (two-letter country code). */
+  ITUNES_COUNTRY: z.string().trim().length(2).default("US"),
 });
 
-export type Env = Omit<z.infer<typeof EnvSchema>, "SEED_DEMO_DATA" | "RATE_LIMIT_ENABLED" | "LOG_LEVEL"> & {
+export type Env = Omit<z.infer<typeof EnvSchema>, "SEED_DEMO_DATA" | "RATE_LIMIT_ENABLED" | "LOG_LEVEL" | "MUSIC_LIVE_SEARCH"> & {
   SEED_DEMO_DATA: boolean;
+  MUSIC_LIVE_SEARCH: boolean;
   RATE_LIMIT_ENABLED: boolean;
   LOG_LEVEL: "debug" | "info" | "warn" | "error" | "silent";
 };
@@ -55,6 +64,9 @@ export const loadEnv = (source: NodeJS.ProcessEnv = process.env): Env => {
     SEED_DEMO_DATA: booleanFromEnv(!isProduction).parse(raw.SEED_DEMO_DATA),
     RATE_LIMIT_ENABLED: booleanFromEnv(!isTesting).parse(raw.RATE_LIMIT_ENABLED),
     LOG_LEVEL: raw.LOG_LEVEL ?? (isTesting ? "silent" : "info"),
+    MUSIC_LIVE_SEARCH: booleanFromEnv(!isTesting).parse(raw.MUSIC_LIVE_SEARCH),
+    JAMENDO_CLIENT_ID: raw.JAMENDO_CLIENT_ID || undefined,
+    CRON_SECRET: raw.CRON_SECRET || undefined,
   };
 
   if (isProduction) {

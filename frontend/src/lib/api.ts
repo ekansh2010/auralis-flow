@@ -108,7 +108,7 @@ export const api = {
     play: (id: string) => request<{ songId: string; plays: number }>("POST", `/songs/${encodeURIComponent(id)}/play`),
   },
   artists: {
-    list: () => request<Artist[]>("GET", "/artists"),
+    list: (limit?: number) => request<Artist[]>("GET", "/artists", { query: { limit } }),
   },
   moods: {
     list: () => request<Mood[]>("GET", "/moods"),

@@ -15,10 +15,10 @@ import {
 import { authenticate, requireAdmin } from "../middleware/auth.middleware.js";
 import { validate } from "../middleware/validate.middleware.js";
 import { idParam } from "../validation/common.js";
-import { createArtistSchema, createMoodSchema, updateArtistSchema, updateMoodSchema } from "../validation/catalog.validation.js";
+import { artistListQuery, createArtistSchema, createMoodSchema, updateArtistSchema, updateMoodSchema } from "../validation/catalog.validation.js";
 
 export const artistRouter = Router();
-artistRouter.get("/", listArtists);
+artistRouter.get("/", validate(artistListQuery, "query"), listArtists);
 artistRouter.get("/:id", validate(idParam, "params"), getArtist);
 artistRouter.post("/", authenticate, requireAdmin, validate(createArtistSchema), createArtist);
 artistRouter.patch("/:id", authenticate, requireAdmin, validate(idParam, "params"), validate(updateArtistSchema), updateArtist);

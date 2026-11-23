@@ -1,0 +1,22 @@
+{
+  "headers": { "status": "success", "code": 0, "error_message": "", "warnings": "", "results_count": 2 },
+  "results": [
+    {
+      "id": "168", "name": "Chill Horizon", "duration": 245, "artist_id": "7", "artist_name": "Open Air",
+      "album_name": "Free Skies", "releasedate": "2019-04-12",
+      "image": "https://usercontent.jamendo.com?type=album&id=1&width=500",
+      "audio": "https://prod-1.storage.jamendo.com/?trackid=168&format=mp31",
+      "shareurl": "http://www.jamendo.com/track/168",
+      "license_ccurl": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
+      "musicinfo": { "tags": { "genres": ["chillout", "lounge"], "instruments": ["piano"], "vartags": ["relaxing"] } },
+      "stats": { "rate_listened_total": 54321 }
+    },
+    {
+      "id": "169", "name": "Bass Rush", "duration": 198, "artist_id": "8", "artist_name": "Voltage Crew",
+      "album_name": "", "releasedate": "2020-01-01",
+      "audio": "https://prod-1.storage.jamendo.com/?trackid=169&format=mp31",
+      "license_ccurl": "http://creativecommons.org/licenses/by/4.0/",
+      "musicinfo": { "tags": { "genres": ["rock"], "vartags": ["energetic"] } }
+    }
+  ]
+}

@@ -22,7 +22,7 @@ export const queryKeys = {
 export const useSongs = (params: Parameters<typeof api.songs.list>[0] = {}) =>
   useQuery({ queryKey: queryKeys.songs(params), queryFn: () => api.songs.list(params), staleTime: CATALOG_STALE });
 
-export const useArtists = () => useQuery({ queryKey: queryKeys.artists, queryFn: api.artists.list, staleTime: CATALOG_STALE });
+export const useArtists = () => useQuery({ queryKey: queryKeys.artists, queryFn: () => api.artists.list(24), staleTime: CATALOG_STALE });
 
 export const useMoods = () => useQuery({ queryKey: queryKeys.moods, queryFn: api.moods.list, staleTime: CATALOG_STALE });
 

@@ -1,4 +1,4 @@
-import type { IArtist, IMood, IPlaylist, IUser } from "../models/index.js";
+import type { IArtist, IMood, IPlaylist, IUser, MusicSource } from "../models/index.js";
 
 export interface PublicUser {
   id: string;
@@ -30,6 +30,19 @@ export interface PublicSong {
   moods: string[];
   plays: number;
   year: number;
+  /** "demo" = fictional seed song without audio. */
+  source: MusicSource;
+  audioUrl: string | null;
+  /** True when audioUrl is a 30-second preview (iTunes). */
+  previewOnly: boolean;
+  playable: boolean;
+  artworkUrl: string | null;
+  artworkThumbUrl: string | null;
+  licenseName: string | null;
+  licenseUrl: string | null;
+  /** Provider page (Apple Music / Jamendo) — required attribution link. */
+  externalUrl: string | null;
+  tags: string[];
 }
 
 export interface PublicArtist {
@@ -38,6 +51,9 @@ export interface PublicArtist {
   genre: string;
   avatarGradient: string;
   monthlyListeners: number;
+  imageUrl: string | null;
+  source: MusicSource;
+  externalUrl: string | null;
   songCount?: number;
 }
 
@@ -47,6 +63,9 @@ export const toPublicArtist = (a: IArtist, songCount?: number): PublicArtist => 
   genre: a.genre,
   avatarGradient: a.avatarGradient,
   monthlyListeners: a.monthlyListeners,
+  imageUrl: a.imageUrl ?? null,
+  source: a.source ?? "demo",
+  externalUrl: a.externalUrl ?? null,
   ...(songCount === undefined ? {} : { songCount }),
 });
 

@@ -29,7 +29,7 @@ const MoodSelector = () => {
 
       {/* Mood cards */}
       {moods.isError && <ErrorState onRetry={() => moods.refetch()} />}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-10">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-4 mb-10">
         {moods.isLoading && Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-40 rounded-2xl" />)}
         {(moods.data ?? []).map((mood, i) => (
           <MoodCard
@@ -53,7 +53,9 @@ const MoodSelector = () => {
               <h2 className="font-heading text-xl font-bold text-foreground">
                 {activeMoodData.emoji} {activeMoodData.name} Mix
               </h2>
-              <p className="text-sm text-muted-foreground">{moodSongs.length} tracks curated for your mood</p>
+              <p className="text-sm text-muted-foreground">
+                {moodSongs.length < activeMoodData.songCount ? `Top ${moodSongs.length} of ${activeMoodData.songCount}` : moodSongs.length} tracks curated for your mood
+              </p>
             </div>
             <button
               onClick={() => playQueue(moodSongs)}

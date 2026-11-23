@@ -11,6 +11,7 @@
     "build": "vite build frontend",
     "build:dev": "vite build frontend --mode development",
     "preview": "vite preview frontend",
+    "import:music": "tsx backend/scripts/importMusic.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p frontend/tsconfig.app.json && tsc --noEmit -p frontend/tsconfig.node.json",
     "lint": "eslint .",
     "test": "npm run test:backend && npm run test:frontend",

@@ -14,6 +14,16 @@ export const songQuery = paginationQuery.extend({
   limit: z.coerce.number().int().min(1).max(100).default(100),
 });
 
+export const artistListQuery = z.object({ limit: z.coerce.number().int().min(1).max(500).optional() });
+
+/** Audio/artwork/provider links must be https (mixed content is blocked by browsers). */
+const httpsUrl = z
+  .string()
+  .trim()
+  .max(1000)
+  .url()
+  .regex(/^https:\/\//, "Must be an https:// URL");
+
 const songFields = {
   title: z.string().trim().min(1).max(150),
   artistId: z.string().trim().min(1).max(100),
@@ -23,9 +33,28 @@ const songFields = {
   genre: z.string().trim().min(1).max(50),
   moods: z.array(slugId).max(10).default([]),
   year: z.number().int().min(1900).max(currentYear + 1),
+  audioUrl: httpsUrl.nullable(),
+  previewOnly: z.boolean(),
+  artworkUrl: httpsUrl.nullable(),
+  externalUrl: httpsUrl.nullable(),
+  licenseName: z.string().trim().max(60).nullable(),
+  licenseUrl: httpsUrl.nullable(),
 };
 
-export const createSongSchema = z.object({ id: slugId.optional(), ...songFields, plays: z.number().int().min(0).default(0) }).strict();
+const { audioUrl, previewOnly, artworkUrl, externalUrl, licenseName, licenseUrl, ...requiredSongFields } = songFields;
+export const createSongSchema = z
+  .object({
+    id: slugId.optional(),
+    ...requiredSongFields,
+    audioUrl: audioUrl.optional(),
+    previewOnly: previewOnly.optional(),
+    artworkUrl: artworkUrl.optional(),
+    externalUrl: externalUrl.optional(),
+    licenseName: licenseName.optional(),
+    licenseUrl: licenseUrl.optional(),
+    plays: z.number().int().min(0).default(0),
+  })
+  .strict();
 export const updateSongSchema = z
   .object({ ...songFields, plays: z.number().int().min(0) })
   .partial()

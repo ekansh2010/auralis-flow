@@ -1,11 +1,22 @@
 import mongoose, { Schema, Model } from "mongoose";
 
+/** Where a catalogue entry came from. "demo" = the original fictional seed data (no audio). */
+export const MUSIC_SOURCES = ["demo", "custom", "itunes", "jamendo"] as const;
+export type MusicSource = (typeof MUSIC_SOURCES)[number];
+
+/** Listing preference: full-length CC tracks first, then previews, then demo data. */
+export const SOURCE_RANK: Record<MusicSource, number> = { jamendo: 3, custom: 2, itunes: 1, demo: 0 };
+
 export interface IArtist {
   id: string;
   name: string;
   genre: string;
   avatarGradient: string;
   monthlyListeners: number;
+  source?: MusicSource;
+  externalId?: string;
+  imageUrl?: string | null;
+  externalUrl?: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -17,9 +28,14 @@ const ArtistSchema = new Schema<IArtist>(
     genre: { type: String, required: true, trim: true, maxlength: 50 },
     avatarGradient: { type: String, required: true, maxlength: 300 },
     monthlyListeners: { type: Number, default: 0, min: 0 },
+    source: { type: String, enum: MUSIC_SOURCES },
+    externalId: { type: String },
+    imageUrl: { type: String, default: null },
+    externalUrl: { type: String, default: null },
   },
   { versionKey: false, timestamps: true },
 );
+ArtistSchema.index({ source: 1, externalId: 1 }, { unique: true, partialFilterExpression: { externalId: { $type: "string" } } });
 ArtistSchema.index({ name: 1 }, { unique: true, collation: { locale: "en", strength: 2 } });
 
 export const Artist: Model<IArtist> = (mongoose.models.Artist as Model<IArtist>) || mongoose.model<IArtist>("Artist", ArtistSchema);
@@ -36,6 +52,27 @@ export interface ISong {
   moods: string[];
   plays: number;
   year: number;
+  /** Absent on legacy demo documents (treated as "demo"). */
+  source?: MusicSource;
+  sourceRank?: number;
+  /** Provider track id; unique per source. */
+  externalId?: string;
+  /** Direct audio URL (full stream for Jamendo, 30 s preview for iTunes). */
+  audioUrl?: string | null;
+  /** True when audioUrl is only a short preview clip. */
+  previewOnly?: boolean;
+  /** True when the song has a usable audioUrl. Listings show only playable songs once any exist. */
+  playable?: boolean;
+  artworkUrl?: string | null;
+  artworkThumbUrl?: string | null;
+  tags?: string[];
+  licenseName?: string | null;
+  licenseUrl?: string | null;
+  /** Provider page (Apple Music / Jamendo) for attribution and "open in" links. */
+  externalUrl?: string | null;
+  /** Provider popularity signal (higher = more popular), independent of in-app plays. */
+  popularity?: number;
+  syncedAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -52,9 +89,25 @@ const SongSchema = new Schema<ISong>(
     moods: { type: [String], default: [], index: true },
     plays: { type: Number, default: 0, min: 0, index: true },
     year: { type: Number, required: true },
+    source: { type: String, enum: MUSIC_SOURCES },
+    sourceRank: { type: Number, default: 0 },
+    externalId: { type: String },
+    audioUrl: { type: String, default: null },
+    previewOnly: { type: Boolean, default: false },
+    playable: { type: Boolean, default: false, index: true },
+    artworkUrl: { type: String, default: null },
+    artworkThumbUrl: { type: String, default: null },
+    tags: { type: [String], default: [] },
+    licenseName: { type: String, default: null },
+    licenseUrl: { type: String, default: null },
+    externalUrl: { type: String, default: null },
+    popularity: { type: Number, default: 0 },
+    syncedAt: { type: Date },
   },
   { versionKey: false, timestamps: true },
 );
+SongSchema.index({ source: 1, externalId: 1 }, { unique: true, partialFilterExpression: { externalId: { $type: "string" } } });
+SongSchema.index({ playable: 1, moods: 1, sourceRank: -1, popularity: -1 });
 
 export const Song: Model<ISong> = (mongoose.models.Song as Model<ISong>) || mongoose.model<ISong>("Song", SongSchema);
 
@@ -115,3 +168,24 @@ const PlaylistSchema = new Schema<IPlaylist>(
 
 export const Playlist: Model<IPlaylist> =
   (mongoose.models.Playlist as Model<IPlaylist>) || mongoose.model<IPlaylist>("Playlist", PlaylistSchema);
+
+/** Bookkeeping for the incremental music sync (cron cursor + last result). */
+export interface ISyncState {
+  id: string;
+  cursor: number;
+  lastRunAt: Date | null;
+  lastResult: unknown;
+}
+
+const SyncStateSchema = new Schema<ISyncState>(
+  {
+    id: { type: String, required: true, unique: true },
+    cursor: { type: Number, default: 0 },
+    lastRunAt: { type: Date, default: null },
+    lastResult: { type: Schema.Types.Mixed, default: null },
+  },
+  { versionKey: false, timestamps: true },
+);
+
+export const SyncState: Model<ISyncState> =
+  (mongoose.models.SyncState as Model<ISyncState>) || mongoose.model<ISyncState>("SyncState", SyncStateSchema);

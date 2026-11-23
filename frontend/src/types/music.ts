@@ -13,6 +13,18 @@ export interface Song {
   moods: string[];
   plays: number;
   year: number;
+  /** "jamendo" = full-length Creative Commons, "itunes" = 30 s preview, "demo" = fictional, no audio. */
+  source?: "demo" | "custom" | "itunes" | "jamendo";
+  audioUrl?: string | null;
+  previewOnly?: boolean;
+  playable?: boolean;
+  artworkUrl?: string | null;
+  artworkThumbUrl?: string | null;
+  licenseName?: string | null;
+  licenseUrl?: string | null;
+  /** Apple Music / Jamendo page for attribution. */
+  externalUrl?: string | null;
+  tags?: string[];
 }
 
 export interface RecommendedSong extends Song {
@@ -29,6 +41,9 @@ export interface Artist {
   genre: string;
   avatarGradient: string;
   monthlyListeners: number;
+  imageUrl?: string | null;
+  source?: string;
+  externalUrl?: string | null;
   songCount?: number;
 }
 
@@ -95,6 +110,8 @@ export interface CatalogStats {
   totalPlays: number;
   totalDurationSeconds: number;
   genres: { genre: string; count: number }[];
+  sources?: Record<string, number>;
+  providers?: { primary: "itunes" | "jamendo"; jamendoConfigured: boolean; itunesConfigured: boolean };
 }
 
 export interface UserStats {
