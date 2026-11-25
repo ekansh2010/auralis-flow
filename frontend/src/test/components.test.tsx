@@ -8,6 +8,8 @@ import { ThemeProvider } from "@/contexts/ThemeContext";
 import { PlayerProvider } from "@/contexts/PlayerContext";
 import Auth from "@/pages/Auth";
 import MoodSelector from "@/pages/MoodSelector";
+import Profile from "@/pages/Profile";
+import Library from "@/pages/Library";
 import { tokenStore } from "@/lib/api";
 
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -101,5 +103,39 @@ describe("pages wired to the API", () => {
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Invalid email or password"));
     expect(fetchMock.mock.calls[0][0]).toBe("/api/auth/login");
+  });
+  describe("while a stored session is still being verified", () => {
+    const user = { id: "u1", username: "nova", email: "nova@aurolis.test", role: "user", theme: "neon-noir" };
+    let releaseMe: () => void = () => undefined;
+    beforeEach(() => {
+      tokenStore.set("stored-token");
+      fetchMock.mockImplementation((url: string) => {
+        if (url === "/api/auth/me") return new Promise<Response>((resolve) => (releaseMe = () => resolve(json(200, user))));
+        if (url.startsWith("/api/playlists")) return Promise.resolve(json(200, []));
+        if (url.startsWith("/api/me/likes")) return Promise.resolve(json(200, { songIds: [], songs: [] }));
+        if (url.startsWith("/api/me/stats")) return Promise.resolve(json(200, { likedCount: 0, playCount: 0, minutesListened: 0, playlistCount: 0, topGenres: [] }));
+        if (url.startsWith("/api/songs")) return Promise.resolve(json(200, { items: [], total: 0, page: 1, limit: 100 }));
+        if (url.startsWith("/api/stats")) return Promise.resolve(json(200, { songCount: 0, totalDurationSeconds: 0, totalPlays: 0, genres: [] }));
+        return Promise.resolve(json(404, { error: "not mocked" }));
+      });
+    });
+    afterEach(() => tokenStore.set(null));
+
+    it("Profile shows a placeholder, not the guest sign-in prompt, then the user", async () => {
+      renderWithProviders(<Profile />);
+      expect(screen.queryByText(/sign in to save your music/i)).not.toBeInTheDocument();
+      expect(screen.queryByText("Listener")).not.toBeInTheDocument();
+      releaseMe();
+      expect(await screen.findByRole("heading", { name: /nova/ })).toBeInTheDocument();
+      expect(screen.getByText("Account security")).toBeInTheDocument();
+    });
+
+    it("Library playlists tab does not offer 'Sign in' before the session resolves", async () => {
+      renderWithProviders(<Library />);
+      fireEvent.click(screen.getByRole("button", { name: "Playlists" }));
+      expect(screen.queryByText(/sign in to create playlists/i)).not.toBeInTheDocument();
+      releaseMe();
+      expect(await screen.findByRole("button", { name: "New playlist" })).toBeInTheDocument();
+    });
   });
 });

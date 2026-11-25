@@ -60,7 +60,8 @@ export const changePassword = async (req: Request, res: Response) => {
   const { currentPassword, newPassword } = req.body as { currentPassword: string; newPassword: string };
   const user = await User.findOne({ id: currentUser(req).id });
   if (!user) throw HttpError.notFound("User not found");
-  if (!(await bcrypt.compare(currentPassword, user.passwordHash))) throw HttpError.unauthorized("Current password is incorrect");
+  // 400, not 401: the session itself is valid, and the client treats any 401 as "signed out".
+  if (!(await bcrypt.compare(currentPassword, user.passwordHash))) throw HttpError.badRequest("Current password is incorrect");
 
   user.passwordHash = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
   user.tokenVersion = (user.tokenVersion ?? 0) + 1;

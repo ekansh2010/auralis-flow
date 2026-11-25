@@ -12,6 +12,7 @@ import SongCard from '@/components/SongCard';
 import { ErrorState, GridSkeleton, ListSkeleton } from '@/components/QueryStatus';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Label } from '@/components/ui/label';
 import { Heart, Music, ListMusic, Clock, Plus, Search, Trash2 } from 'lucide-react';
 import type { Playlist } from '@/types/music';
@@ -25,7 +26,7 @@ const Library = () => {
   const [newName, setNewName] = useState('');
   const [newDescription, setNewDescription] = useState('');
   const { playQueue, likedSongs } = usePlayer();
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, isLoading: sessionLoading } = useAuth();
 
   const query = search.trim();
   const songs = useSongs({ q: query || undefined, sort: 'popular', limit: 100 });
@@ -39,6 +40,9 @@ const Library = () => {
   const likedList = isAuthenticated
     ? (serverLikes.data?.songs ?? []).filter(s => likedSongs.has(s.id))
     : (allSongs.data?.items ?? []).filter(s => likedSongs.has(s.id));
+
+  // While a stored session is being verified, show placeholders rather than the guest UI.
+  const likesLoading = sessionLoading || (isAuthenticated && serverLikes.isLoading);
 
   const tabs: { id: Tab; label: string; icon: typeof Music }[] = [
     { id: 'all', label: 'All Songs', icon: Music },
@@ -137,8 +141,8 @@ const Library = () => {
 
       {activeTab === 'liked' && (
         <>
-          {isAuthenticated && serverLikes.isLoading && <ListSkeleton />}
-          {likedList.length === 0 && !(isAuthenticated && serverLikes.isLoading) ? (
+          {likesLoading && <ListSkeleton />}
+          {likesLoading ? null : likedList.length === 0 ? (
             <div className="text-center py-20">
               <Heart className="h-12 w-12 text-muted-foreground/30 mx-auto mb-4" />
               <p className="text-muted-foreground">No liked songs yet</p>
@@ -164,7 +168,9 @@ const Library = () => {
           {playlists.isLoading && <GridSkeleton />}
           {playlists.isError && <ErrorState onRetry={() => playlists.refetch()} />}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-            {isAuthenticated ? (
+            {sessionLoading ? (
+              <Skeleton className="rounded-xl min-h-[180px]" aria-label="Loading account" />
+            ) : isAuthenticated ? (
               <button
                 onClick={() => setCreateOpen(true)}
                 className="rounded-xl border-2 border-dashed border-border p-3 text-left hover:border-primary/60 transition-colors flex flex-col items-center justify-center gap-2 min-h-[180px]"

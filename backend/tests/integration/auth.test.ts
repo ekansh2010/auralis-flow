@@ -151,7 +151,10 @@ describe("password change and session revocation", () => {
   it("rejects a wrong current password and an unchanged password", async () => {
     const u = await registerUser();
     const wrong = await api().post("/api/auth/change-password").set(auth(u.token)).send({ currentPassword: "Nope12345", newPassword: "BrandNew99" });
-    expect(wrong.status).toBe(401);
+    // 400 (not 401) so the client keeps the still-valid session instead of signing out.
+    expect(wrong.status).toBe(400);
+    expect(wrong.body.error).toMatch(/current password is incorrect/i);
+    expect((await api().get("/api/auth/me").set(auth(u.token))).status).toBe(200);
     const same = await api().post("/api/auth/change-password").set(auth(u.token)).send({ currentPassword: u.password, newPassword: u.password });
     expect(same.status).toBe(400);
   });

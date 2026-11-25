@@ -14,7 +14,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { User, Music, Heart, Clock, BarChart3, ListMusic, LogOut, ShieldCheck, LogIn } from 'lucide-react';
 
 const Profile = () => {
-  const { user, logout, applySession } = useAuth();
+  const { user, isLoading: sessionLoading, logout, applySession } = useAuth();
   const { themeConfig } = useTheme();
   const { likedSongs } = usePlayer();
   const navigate = useNavigate();
@@ -69,6 +69,26 @@ const Profile = () => {
     toast.success('Signed out on all devices');
     navigate('/home');
   };
+
+  // A stored token is still being verified: don't flash the guest view ("Sign in…") meanwhile.
+  if (sessionLoading) {
+    return (
+      <div className="p-6 lg:p-8 max-w-[1400px]" aria-busy="true">
+        <div className="flex items-center gap-6 mb-10">
+          <Skeleton className="h-24 w-24 rounded-full" />
+          <div className="space-y-2">
+            <Skeleton className="h-8 w-48" />
+            <Skeleton className="h-4 w-64" />
+          </div>
+        </div>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} className="h-28 rounded-xl" />
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="p-6 lg:p-8 max-w-[1400px]">
