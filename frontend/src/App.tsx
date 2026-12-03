@@ -6,12 +6,14 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { PlayerProvider } from "@/contexts/PlayerContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
+import { PanelProvider } from "@/contexts/PanelContext";
 import { createQueryClient } from "@/lib/queryClient";
 import Layout from "@/components/Layout";
 import Landing from "./pages/Landing";
 import Home from "./pages/Home";
 import Library from "./pages/Library";
 import MoodSelector from "./pages/MoodSelector";
+import MoodMap from "./pages/MoodMap";
 import ThemeStudio from "./pages/ThemeStudio";
 import Profile from "./pages/Profile";
 import Auth from "./pages/Auth";
@@ -31,10 +33,11 @@ const App = () => (
               <Routes>
                 <Route path="/" element={<Landing />} />
                 <Route path="/login" element={<Auth />} />
-                <Route element={<Layout />}>
+                <Route element={<PanelProvider><Layout /></PanelProvider>}>
                   <Route path="/home" element={<Home />} />
                   <Route path="/library" element={<Library />} />
                   <Route path="/mood" element={<MoodSelector />} />
+                  <Route path="/map" element={<MoodMap />} />
                   <Route path="/themes" element={<ThemeStudio />} />
                   <Route path="/profile" element={<Profile />} />
                 </Route>

@@ -1,10 +1,10 @@
-# Aurolis (AURALIS) — music that moves with you
+# Aurolis — music that moves with you
 
 **Live:** https://aurolis-steel.vercel.app · **API health:** https://aurolis-steel.vercel.app/api/health
 
 Aurolis is a personalised, mood-driven, gesture-controlled music experience. Listeners browse a catalogue,
 pick a mood to get an instant mix, like songs with a swipe, build playlists, get "Made for You"
-recommendations, and theme the whole UI. The original Lovable prototype kept everything in a hard-coded
+recommendations, and theme the whole UI. The original prototype kept everything in a hard-coded
 `mockData.ts` and in React state; this repository turns it into a full-stack app with a production-grade
 REST API, MongoDB persistence, authentication, an admin role, tests and a one-command Vercel deployment.
 
@@ -75,7 +75,7 @@ Errors are thrown as `HttpError` (or Zod/Mongoose errors) and converted by one e
 ## Task checklist
 
 ### Done
-- [x] Read the whole Lovable frontend and mapped every piece of mocked/hard-coded data and local state (songs, artists, moods, playlists, likes, theme, stats, "reasons")
+- [x] Read the whole prototype frontend and mapped every piece of mocked/hard-coded data and local state (songs, artists, moods, playlists, likes, theme, stats, "reasons")
 - [x] Restructured into `frontend/` + `backend/` + `api/` with separate TypeScript configs (backend config is not swallowed by the Vite app config)
 - [x] Designed the data model: User, Artist, Song, Mood, Playlist (editorial + user-owned), Like, Play
 - [x] Auth: register, login, me, update profile/theme, change password, sign out everywhere, delete account
@@ -108,7 +108,7 @@ Errors are thrown as `HttpError` (or Zod/Mongoose errors) and converted by one e
 - [x] Floating mini player fell back to a hard-coded first song for "Up Next"; now hidden when the queue is exhausted
 - [x] Player auto-advance used a stale `nextSong` closure (hook dependency warnings); replaced by a pure, tested `advance()` transition
 - [x] `playSong` didn't put the song in the queue, so skip/next did nothing for a single played song
-- [x] Lint errors in generated code (`no-empty-object-type`, unused `actionTypes`, unused imports, `require()` in Tailwind config); lovable-tagger removed
+- [x] Lint errors in generated code (`no-empty-object-type`, unused `actionTypes`, unused imports, `require()` in Tailwind config)
 - [x] 404 messages on Vercel leaked the rewrite's internal `?path=` query
 
 ### Open follow-ups

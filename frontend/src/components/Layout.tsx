@@ -2,6 +2,9 @@ import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import MusicPlayer from './MusicPlayer';
 import FloatingMiniPlayer from './FloatingMiniPlayer';
+import QueuePanel from './QueuePanel';
+import NowPlaying from './NowPlaying';
+import CommandMenu from './CommandMenu';
 import { usePlayer } from '@/contexts/PlayerContext';
 
 const Layout = () => {
@@ -13,7 +16,7 @@ const Layout = () => {
 
       {/* Main content */}
       <main
-        className="flex-1 ml-[72px] lg:ml-[220px] overflow-y-auto"
+        className="flex-1 min-w-0 ml-[72px] lg:ml-[220px] overflow-y-auto"
         style={{ paddingBottom: currentSong ? 'var(--player-height)' : '0' }}
       >
         <Outlet />
@@ -24,6 +27,11 @@ const Layout = () => {
 
       {/* Floating mini player */}
       <FloatingMiniPlayer />
+
+      {/* Overlays */}
+      <QueuePanel />
+      <NowPlaying />
+      <CommandMenu />
     </div>
   );
 };

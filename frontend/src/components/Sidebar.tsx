@@ -1,10 +1,12 @@
 import { NavLink, useLocation } from 'react-router-dom';
-import { Home, Library, Disc3, User, Palette, Music, LogIn, UserCircle } from 'lucide-react';
+import { Home, Library, Disc3, Map as MapIcon, User, Palette, Music, LogIn, UserCircle, Search } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { usePanel } from '@/contexts/PanelContext';
 import { motion } from 'framer-motion';
 
 const navItems = [
   { to: '/home', icon: Home, label: 'Home' },
+  { to: '/map', icon: MapIcon, label: 'Mood Map' },
   { to: '/library', icon: Library, label: 'Library' },
   { to: '/mood', icon: Disc3, label: 'Mood' },
   { to: '/profile', icon: User, label: 'Profile' },
@@ -14,6 +16,7 @@ const navItems = [
 const Sidebar = () => {
   const location = useLocation();
   const { user } = useAuth();
+  const { setPanel } = usePanel();
 
   return (
     <aside className="fixed left-0 top-0 z-40 flex h-full w-[72px] flex-col items-center border-r border-border bg-sidebar py-6 lg:w-[220px]">
@@ -23,9 +26,22 @@ const Sidebar = () => {
           <Music className="h-5 w-5 text-primary-foreground" />
         </div>
         <span className="hidden font-heading text-lg font-bold text-foreground lg:block">
-          AURALIS
+          AUROLIS
         </span>
       </NavLink>
+
+      {/* Search */}
+      <div className="mb-3 w-full px-3">
+        <button
+          onClick={() => setPanel('search')}
+          aria-label="Search"
+          className="flex w-full items-center gap-3 rounded-lg bg-surface px-3 py-2.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <Search className="h-5 w-5 flex-shrink-0" />
+          <span className="hidden flex-1 text-left lg:block">Search</span>
+          <kbd className="hidden rounded border border-border px-1.5 text-[10px] lg:block">Ctrl K</kbd>
+        </button>
+      </div>
 
       {/* Navigation */}
       <nav className="flex flex-1 flex-col gap-1 w-full px-3">

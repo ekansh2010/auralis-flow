@@ -14,7 +14,7 @@ const Landing = () => {
             <div className="flex h-8 w-8 items-center justify-center rounded-lg gradient-primary">
               <Disc3 className="h-4 w-4 text-primary-foreground" />
             </div>
-            <span className="font-heading text-xl font-bold text-foreground">AURALIS</span>
+            <span className="font-heading text-xl font-bold text-foreground">AUROLIS</span>
           </div>
           <div className="flex items-center gap-4">
             <Link
@@ -78,8 +78,8 @@ const Landing = () => {
             </h1>
 
             <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed">
-              A personalized, gesture-driven, visually reactive music platform.
-              Swipe, feel, discover — music reimagined.
+              Draw a line from how you feel to how you want to feel.
+              Aurolis builds the songs that take you there.
             </p>
 
             <div className="flex items-center justify-center gap-4 flex-wrap">
@@ -92,11 +92,11 @@ const Landing = () => {
                 <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
               </Link>
               <Link
-                to="/mood"
+                to="/map"
                 className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full border border-border text-foreground font-heading font-semibold hover:bg-surface transition-colors"
               >
                 <Zap className="h-5 w-5" />
-                Explore Moods
+                Open the Mood Map
               </Link>
             </div>
           </motion.div>
@@ -122,9 +122,9 @@ const Landing = () => {
           <div className="flex items-center justify-center gap-8 sm:gap-16 text-muted-foreground text-sm">
             {[
               { icon: '👆', label: 'Gesture Controls' },
-              { icon: '🎨', label: 'Reactive UI' },
-              { icon: '😊', label: 'Mood Engine' },
-              { icon: '🪟', label: 'Floating Player' },
+              { icon: '🗺️', label: 'Mood Map' },
+              { icon: '📻', label: 'Song Radio' },
+              { icon: '🌙', label: 'Sleep Timer' },
             ].map((f) => (
               <div key={f.label} className="flex items-center gap-2">
                 <span>{f.icon}</span>

@@ -20,6 +20,8 @@ export const advance = (prev: PlayerState, random: () => number = Math.random): 
   let nextIndex: number;
   if (prev.isShuffle) {
     nextIndex = Math.floor(random() * prev.queue.length);
+    // Never shuffle straight back into the song that just played.
+    if (nextIndex === currentIndex && prev.queue.length > 1) nextIndex = (nextIndex + 1) % prev.queue.length;
   } else {
     nextIndex = currentIndex + 1;
     if (nextIndex >= prev.queue.length) {
@@ -55,3 +57,46 @@ export const sourceLabel = (song: Song): string | null => {
   if (!song.audioUrl) return "Demo · no audio";
   return null;
 };
+
+/* ---------- Queue editing (pure) ---------- */
+
+/** Adds to the end. A song is queued at most once, because position is looked up by id. */
+export const enqueue = (prev: PlayerState, song: Song): PlayerState =>
+  prev.queue.some((s) => s.id === song.id) ? prev : { ...prev, queue: [...prev.queue, song] };
+
+/** Puts a song right after the current one, moving it if it was already queued. */
+export const enqueueNext = (prev: PlayerState, song: Song): PlayerState => {
+  if (song.id === prev.currentSong?.id) return prev;
+  const rest = prev.queue.filter((s) => s.id !== song.id);
+  const at = rest.findIndex((s) => s.id === prev.currentSong?.id);
+  return { ...prev, queue: [...rest.slice(0, at + 1), song, ...rest.slice(at + 1)] };
+};
+
+/** Removes a queued song. The current song stays: skip it instead. */
+export const dequeue = (prev: PlayerState, songId: string): PlayerState =>
+  songId === prev.currentSong?.id ? prev : { ...prev, queue: prev.queue.filter((s) => s.id !== songId) };
+
+/** Moves a song so it takes the place of another. */
+export const reorder = (prev: PlayerState, songId: string, targetId: string): PlayerState => {
+  const from = prev.queue.findIndex((s) => s.id === songId);
+  const to = prev.queue.findIndex((s) => s.id === targetId);
+  if (from < 0 || to < 0 || from === to) return prev;
+  const queue = [...prev.queue];
+  const [moved] = queue.splice(from, 1);
+  queue.splice(to, 0, moved);
+  return { ...prev, queue };
+};
+
+/** Drops everything after the current song. */
+export const clearUpcoming = (prev: PlayerState): PlayerState => {
+  const at = prev.queue.findIndex((s) => s.id === prev.currentSong?.id);
+  return { ...prev, queue: prev.queue.slice(0, at + 1) };
+};
+
+/* ---------- Sleep timer (pure) ---------- */
+
+export type SleepTimer = { mode: "time"; endsAt: number } | { mode: "track" } | null;
+export const SLEEP_FADE_MS = 12_000;
+
+/** Volume multiplier while the timer runs out: 1 until the last seconds, then a fade to 0. */
+export const sleepFade = (remainingMs: number): number => Math.max(0, Math.min(1, remainingMs / SLEEP_FADE_MS));

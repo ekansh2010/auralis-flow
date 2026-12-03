@@ -52,7 +52,7 @@ const Auth = () => {
           <div className="flex h-9 w-9 items-center justify-center rounded-lg gradient-primary">
             <Disc3 className="h-5 w-5 text-primary-foreground" />
           </div>
-          <span className="font-heading text-xl font-bold text-foreground">AURALIS</span>
+          <span className="font-heading text-xl font-bold text-foreground">AUROLIS</span>
         </Link>
 
         <h1 className="font-heading text-2xl font-bold text-foreground mb-1">{mode === 'login' ? 'Sign in' : 'Create your account'}</h1>

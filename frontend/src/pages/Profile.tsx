@@ -8,6 +8,7 @@ import { usePlayer } from '@/contexts/PlayerContext';
 import { useCatalogStats, useUserStats } from '@/hooks/useMusic';
 import { api } from '@/lib/api';
 import { formatPlays } from '@/lib/format';
+import AuraCard from '@/components/AuraCard';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -149,6 +150,8 @@ const Profile = () => {
         ))}
       </div>
 
+      <AuraCard />
+
       {/* Top genres */}
       <motion.section initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="mb-10">
         <h2 className="font-heading text-xl font-bold text-foreground mb-4">{user ? 'Your Top Genres' : 'Top Genres'}</h2>
@@ -201,9 +204,9 @@ const Profile = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {[
             { gesture: 'Swipe Right →', action: 'Like song', emoji: '❤️' },
-            { gesture: 'Swipe Left ←', action: 'Skip song', emoji: '⏭' },
+            { gesture: 'Swipe Left ←', action: 'Skip, or remove from queue', emoji: '⏭' },
             { gesture: 'Swipe Up ↑', action: 'Add to queue', emoji: '➕' },
-            { gesture: 'Swipe Down ↓', action: 'Minimize player', emoji: '⬇️' },
+            { gesture: 'Press ?', action: 'See keyboard shortcuts', emoji: '⌨️' },
           ].map(item => (
             <div key={item.gesture} className="flex items-center gap-3 p-3 rounded-lg bg-surface">
               <span className="text-xl">{item.emoji}</span>

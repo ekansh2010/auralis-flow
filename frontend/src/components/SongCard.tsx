@@ -1,8 +1,10 @@
-import { Play, Heart, Plus } from 'lucide-react';
+import { Play, Heart, Plus, ListStart, Radio } from 'lucide-react';
 import type { Song } from '@/types/music';
 import { formatDuration, formatPlays } from '@/lib/format';
 import AddToPlaylistMenu from '@/components/AddToPlaylistMenu';
 import { usePlayer } from '@/contexts/PlayerContext';
+import { useRadio } from '@/hooks/useMoodMap';
+import { toast } from 'sonner';
 import { useGesture } from '@/hooks/useGesture';
 import { motion } from 'framer-motion';
 import { useState } from 'react';
@@ -18,7 +20,8 @@ interface SongCardProps {
 }
 
 const SongCard = ({ song, index = 0, variant = 'grid', showReason, reason }: SongCardProps) => {
-  const { playSong, toggleLike, isLiked, addToQueue } = usePlayer();
+  const { playSong, toggleLike, isLiked, addToQueue, playNext, removeFromQueue, nextSong, currentSong } = usePlayer();
+  const startRadio = useRadio();
   const [gestureIndicator, setGestureIndicator] = useState<string | null>(null);
 
   const gestureHandlers = useGesture({
@@ -28,6 +31,9 @@ const SongCard = ({ song, index = 0, variant = 'grid', showReason, reason }: Son
       setTimeout(() => setGestureIndicator(null), 800);
     },
     onSwipeLeft: () => {
+      // Skip it: move on if it is playing, otherwise take it out of the queue.
+      if (currentSong?.id === song.id) nextSong();
+      else removeFromQueue(song.id);
       setGestureIndicator('⏭ Skipped');
       setTimeout(() => setGestureIndicator(null), 800);
     },
@@ -64,6 +70,22 @@ const SongCard = ({ song, index = 0, variant = 'grid', showReason, reason }: Son
         </div>
         <span className="hidden sm:block text-xs text-muted-foreground">{song.album}</span>
         <span className="text-xs text-muted-foreground">{formatPlays(song.plays)}</span>
+        <button
+          onClick={(e) => { e.stopPropagation(); playNext(song); toast.success(`"${song.title}" plays next`); }}
+          aria-label={`Play ${song.title} next`}
+          title="Play next"
+          className="hidden p-1 text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus:opacity-100 group-hover:opacity-100 sm:block"
+        >
+          <ListStart className="h-4 w-4" />
+        </button>
+        <button
+          onClick={(e) => { e.stopPropagation(); void startRadio(song); }}
+          aria-label={`Start radio from ${song.title}`}
+          title="Start radio"
+          className="hidden p-1 text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus:opacity-100 group-hover:opacity-100 sm:block"
+        >
+          <Radio className="h-4 w-4" />
+        </button>
         <AddToPlaylistMenu song={song} />
         <button
           onClick={(e) => { e.stopPropagation(); toggleLike(song.id); }}

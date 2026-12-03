@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { usePlayer } from '@/contexts/PlayerContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -12,7 +13,7 @@ import { Attribution, SourceBadge } from '@/components/SourceBadge';
 import { ErrorState, GridSkeleton } from '@/components/QueryStatus';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
-import { Play, TrendingUp, Clock, Sparkles } from 'lucide-react';
+import { ArrowRight, Play, TrendingUp, Clock, Sparkles } from 'lucide-react';
 import type { Playlist } from '@/types/music';
 
 const Home = () => {
@@ -67,6 +68,24 @@ const Home = () => {
         </h1>
         <p className="text-muted-foreground mt-1">Ready to discover something new?</p>
       </motion.div>
+
+      {/* Mood Map */}
+      <Link
+        to="/map"
+        className="group mb-8 flex items-center gap-5 overflow-hidden rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/40"
+      >
+        <svg viewBox="0 0 120 64" className="h-16 w-28 flex-shrink-0" aria-hidden="true">
+          <path d="M8 54 C 34 54, 40 22, 62 30 S 92 10, 112 10" fill="none" stroke="hsl(var(--primary))" strokeWidth="3" strokeLinecap="round" />
+          {[[8, 54], [40, 37], [73, 29], [112, 10]].map(([cx, cy], i) => (
+            <circle key={i} cx={cx} cy={cy} r={i === 3 ? 6 : 4} fill={i === 3 ? 'hsl(var(--primary))' : 'hsl(var(--background))'} stroke="hsl(var(--primary))" strokeWidth="2" />
+          ))}
+        </svg>
+        <div className="min-w-0 flex-1">
+          <p className="font-heading text-lg font-bold text-foreground">Draw how you want to feel</p>
+          <p className="text-sm text-muted-foreground">Trace a line across the Mood Map and get a setlist that follows it.</p>
+        </div>
+        <ArrowRight className="h-5 w-5 flex-shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary" />
+      </Link>
 
       {/* Quick play grid */}
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 mb-10">

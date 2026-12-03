@@ -3,10 +3,12 @@ import { formatDuration } from '@/lib/format';
 import {
   Play, Pause, SkipBack, SkipForward,
   Shuffle, Repeat, Repeat1, Volume2, VolumeX,
-  Heart, Maximize2
+  Heart, Maximize2, ListMusic, PictureInPicture2
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Artwork from '@/components/Artwork';
+import SleepTimerMenu from '@/components/SleepTimerMenu';
+import { usePanel } from '@/contexts/PanelContext';
 import { Attribution, SourceBadge } from '@/components/SourceBadge';
 
 const MusicPlayer = () => {
@@ -17,6 +19,7 @@ const MusicPlayer = () => {
     cycleRepeat, toggleFloating, toggleLike, isLiked,
     currentTime, duration, isBuffering,
   } = usePlayer();
+  const { setPanel, togglePanel } = usePanel();
 
   if (!currentSong) return null;
 
@@ -54,7 +57,12 @@ const MusicPlayer = () => {
         <div className="flex items-center h-full px-4 lg:px-6 gap-4">
           {/* Song info */}
           <div className="flex items-center gap-3 min-w-0 flex-1 lg:flex-[0_0_280px]">
-            <Artwork song={currentSong} thumb className="h-12 w-12 rounded-lg flex-shrink-0 shadow-lg" />
+            <button onClick={() => setPanel('now-playing')} aria-label="Open full-screen player" className="group relative flex-shrink-0">
+              <Artwork song={currentSong} thumb className="h-12 w-12 rounded-lg shadow-lg" />
+              <span className="absolute inset-0 flex items-center justify-center rounded-lg bg-background/60 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                <Maximize2 className="h-4 w-4 text-foreground" />
+              </span>
+            </button>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 min-w-0">
                 <p className="text-sm font-medium text-foreground truncate">{currentSong.title}</p>
@@ -65,6 +73,7 @@ const MusicPlayer = () => {
             </div>
             <button
               onClick={() => toggleLike(currentSong.id)}
+              aria-label={isLiked(currentSong.id) ? 'Unlike' : 'Like'}
               className="hidden sm:block flex-shrink-0 p-1 transition-colors"
             >
               <Heart
@@ -78,6 +87,8 @@ const MusicPlayer = () => {
             <div className="flex items-center gap-3 lg:gap-5">
               <button
                 onClick={toggleShuffle}
+                aria-label="Shuffle"
+                aria-pressed={isShuffle}
                 className={`hidden sm:block p-1 transition-colors ${isShuffle ? 'text-primary' : 'text-muted-foreground hover:text-foreground'}`}
               >
                 <Shuffle className="h-4 w-4" />
@@ -97,6 +108,7 @@ const MusicPlayer = () => {
               </button>
               <button
                 onClick={cycleRepeat}
+                aria-label={`Repeat: ${repeatMode}`}
                 className={`hidden sm:block p-1 transition-colors ${repeatMode !== 'off' ? 'text-primary' : 'text-muted-foreground hover:text-foreground'}`}
               >
                 {repeatMode === 'one' ? <Repeat1 className="h-4 w-4" /> : <Repeat className="h-4 w-4" />}
@@ -117,10 +129,19 @@ const MusicPlayer = () => {
             </div>
           </div>
 
+          {/* Queue on phones and tablets */}
+          <button onClick={() => togglePanel('queue')} aria-label="Queue" className="p-1 text-muted-foreground hover:text-foreground transition-colors lg:hidden">
+            <ListMusic className="h-5 w-5" />
+          </button>
+
           {/* Volume & extras */}
-          <div className="hidden lg:flex items-center gap-3 flex-[0_0_200px] justify-end">
-            <button onClick={toggleFloating} className="p-1 text-muted-foreground hover:text-foreground transition-colors">
-              <Maximize2 className="h-4 w-4" />
+          <div className="hidden lg:flex items-center gap-3 flex-[0_0_260px] justify-end">
+            <SleepTimerMenu />
+            <button onClick={() => togglePanel('queue')} aria-label="Queue" title="Queue (Q)" className="p-1 text-muted-foreground hover:text-foreground transition-colors">
+              <ListMusic className="h-4 w-4" />
+            </button>
+            <button onClick={toggleFloating} aria-label="Floating player" title="Floating player" className="p-1 text-muted-foreground hover:text-foreground transition-colors">
+              <PictureInPicture2 className="h-4 w-4" />
             </button>
             <button
               onClick={() => setVolume(volume > 0 ? 0 : 75)}

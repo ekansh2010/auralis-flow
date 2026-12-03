@@ -5,7 +5,11 @@ import type { Song } from '@/types/music';
 import { api } from '@/lib/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { queryKeys } from '@/hooks/useMusic';
-import { advance, isPlayable, progressPercent, retreat, type PlayerState } from '@/lib/player';
+import {
+  advance, clearUpcoming, dequeue, enqueue, enqueueNext, isPlayable, progressPercent, reorder, retreat, sleepFade,
+  type PlayerState, type SleepTimer,
+} from '@/lib/player';
+import { loadSession, saveSession } from '@/lib/session';
 
 interface PlayerContextType extends PlayerState {
   likedSongs: Set<string>;
@@ -27,6 +31,15 @@ interface PlayerContextType extends PlayerState {
   toggleLike: (songId: string) => void;
   isLiked: (songId: string) => boolean;
   addToQueue: (song: Song) => void;
+  playNext: (song: Song) => void;
+  removeFromQueue: (songId: string) => void;
+  moveInQueue: (songId: string, targetId: string) => void;
+  clearQueue: () => void;
+  /** Replaces what comes after the current song without interrupting it. */
+  setUpcoming: (songs: Song[]) => void;
+  sleepTimer: SleepTimer;
+  /** Minutes until playback fades out, 'track' to stop after this song, null to cancel. */
+  setSleepTimer: (value: number | 'track' | null) => void;
 }
 
 const PlayerContext = createContext<PlayerContextType | undefined>(undefined);
@@ -42,14 +55,36 @@ const INITIAL_STATE: PlayerState = {
   isFloatingOpen: false,
 };
 
+const restoredProgress = (saved: NonNullable<ReturnType<typeof loadSession>>): number => {
+  const song = saved.queue.find(s => s.id === saved.songId);
+  return progressPercent(saved.time, song?.previewOnly ? 30 : song?.duration ?? 0);
+};
+
+/** Last session on this device, restored paused. */
+const restoredState = (saved: ReturnType<typeof loadSession>): PlayerState =>
+  saved
+    ? {
+        ...INITIAL_STATE,
+        queue: saved.queue,
+        currentSong: saved.queue.find(s => s.id === saved.songId) ?? null,
+        volume: saved.volume,
+        progress: restoredProgress(saved),
+      }
+    : INITIAL_STATE;
+
 /** Consecutive unplayable tracks tolerated before playback stops (avoids looping over a dead queue). */
 const MAX_CONSECUTIVE_FAILURES = 5;
 
 export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
-  const [state, setStateRaw] = useState<PlayerState>(INITIAL_STATE);
-  const [currentTime, setCurrentTime] = useState(0);
+  const [saved] = useState(loadSession);
+  const [state, setStateRaw] = useState<PlayerState>(() => restoredState(saved));
+  const [currentTime, setCurrentTime] = useState(saved?.time ?? 0);
+  const [sleepTimer, setSleepState] = useState<SleepTimer>(null);
+  const sleepRef = useRef<SleepTimer>(null);
+  /** Position to resume at once the restored track has loaded. */
+  const resumeRef = useRef(saved ? { songId: saved.songId, time: saved.time } : null);
   const [mediaDuration, setMediaDuration] = useState(0);
   const [isBuffering, setIsBuffering] = useState(false);
   // Anonymous listeners keep likes for this session only; signed-in likes live on the server.
@@ -132,7 +167,8 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       const changed = previous?.id !== song.id || audio.getAttribute('src') !== song.audioUrl;
       if (changed) {
         audio.src = song.audioUrl as string;
-        setCurrentTime(0);
+        if (opts.restart || resumeRef.current?.songId !== song.id) resumeRef.current = null;
+        setCurrentTime(resumeRef.current?.time ?? 0);
         setMediaDuration(0);
         setIsBuffering(next.isPlaying);
       } else if (opts.restart) {
@@ -173,7 +209,14 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       stateRef.current = { ...stateRef.current, progress: progressPercent(audio.currentTime, audio.duration) };
       setStateRaw(stateRef.current);
     };
-    const onMeta = () => setMediaDuration(Number.isFinite(audio.duration) ? audio.duration : 0);
+    const onMeta = () => {
+      setMediaDuration(Number.isFinite(audio.duration) ? audio.duration : 0);
+      const resume = resumeRef.current;
+      if (resume && Number.isFinite(audio.duration) && audio.duration > 0) {
+        resumeRef.current = null;
+        if (resume.time < audio.duration - 1) audio.currentTime = resume.time;
+      }
+    };
     const onPlaying = () => {
       setIsBuffering(false);
       failuresRef.current = 0;
@@ -181,6 +224,13 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const onWaiting = () => setIsBuffering(true);
     const onEnded = () => {
       const s = stateRef.current;
+      if (sleepRef.current?.mode === 'track') {
+        sleepRef.current = null;
+        setSleepState(null);
+        const after = advance({ ...s, repeatMode: s.repeatMode === 'one' ? 'off' : s.repeatMode });
+        applyRef.current({ ...after, repeatMode: s.repeatMode, isPlaying: false });
+        return;
+      }
       if (s.repeatMode === 'one') applyRef.current({ ...s, progress: 0 }, { restart: true });
       else applyRef.current(advance(s));
     };
@@ -232,15 +282,20 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   useEffect(() => {
     authRef.current = isAuthenticated;
   }, [isAuthenticated]);
+  const recordedRef = useRef<string | null>(null);
+  const isPlayingNow = state.isPlaying;
   useEffect(() => {
-    if (!currentId || !currentPlayable) return;
+    if (recordedRef.current !== currentId) recordedRef.current = null;
+    // A restored song does not count as a play until the listener presses play.
+    if (!currentId || !currentPlayable || !isPlayingNow || recordedRef.current === currentId) return;
+    recordedRef.current = currentId;
     api.songs
       .play(currentId)
       .then(() => {
         if (authRef.current) queryClient.invalidateQueries({ queryKey: queryKeys.history });
       })
       .catch(() => undefined); // analytics must never break playback
-  }, [currentId, currentPlayable, queryClient]);
+  }, [currentId, currentPlayable, isPlayingNow, queryClient]);
 
   const playSong = useCallback(
     (song: Song) => {
@@ -297,6 +352,11 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       if (audio && Number.isFinite(audio.duration) && audio.duration > 0) {
         audio.currentTime = (pct / 100) * audio.duration;
         setCurrentTime(audio.currentTime);
+      } else if (resumeRef.current && stateRef.current.currentSong) {
+        // A restored song has no audio loaded yet: remember where to start it.
+        const song = stateRef.current.currentSong;
+        resumeRef.current = { songId: song.id, time: (pct / 100) * (song.previewOnly ? 30 : song.duration) };
+        setCurrentTime(resumeRef.current.time);
       }
       setState({ ...stateRef.current, progress: pct });
     },
@@ -325,10 +385,62 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     [setState],
   );
 
-  const addToQueue = useCallback(
-    (song: Song) => setState({ ...stateRef.current, queue: [...stateRef.current.queue, song] }),
-    [setState],
+  const edit = useCallback((change: (s: PlayerState) => PlayerState) => setState(change(stateRef.current)), [setState]);
+  const addToQueue = useCallback((song: Song) => edit(s => enqueue(s, song)), [edit]);
+  const playNext = useCallback((song: Song) => edit(s => enqueueNext(s, song)), [edit]);
+  const removeFromQueue = useCallback((songId: string) => edit(s => dequeue(s, songId)), [edit]);
+  const moveInQueue = useCallback((songId: string, targetId: string) => edit(s => reorder(s, songId, targetId)), [edit]);
+  const clearQueue = useCallback(() => edit(clearUpcoming), [edit]);
+  const setUpcoming = useCallback(
+    (songs: Song[]) =>
+      edit(s => ({ ...s, queue: s.currentSong ? [s.currentSong, ...songs.filter(x => x.id !== s.currentSong?.id)] : songs })),
+    [edit],
   );
+
+  const setSleepTimer = useCallback((value: number | 'track' | null) => {
+    const next: SleepTimer =
+      value === null ? null : value === 'track' ? { mode: 'track' } : { mode: 'time', endsAt: Date.now() + value * 60_000 };
+    sleepRef.current = next;
+    setSleepState(next);
+    if (audioRef.current) audioRef.current.volume = stateRef.current.volume / 100;
+  }, []);
+
+  // Fade out over the last seconds, then pause and give the volume back.
+  useEffect(() => {
+    if (sleepTimer?.mode !== 'time') return;
+    const id = setInterval(() => {
+      const remaining = sleepTimer.endsAt - Date.now();
+      const audio = audioRef.current;
+      if (remaining > 0) {
+        if (audio) audio.volume = (stateRef.current.volume / 100) * sleepFade(remaining);
+        return;
+      }
+      applyRef.current({ ...stateRef.current, isPlaying: false });
+      sleepRef.current = null;
+      setSleepState(null);
+      if (audio) audio.volume = stateRef.current.volume / 100;
+    }, 250);
+    return () => clearInterval(id);
+  }, [sleepTimer]);
+
+  // Save the session when the queue changes, every few seconds, and when the page is left.
+  const volume = state.volume;
+  const queue = state.queue;
+  useEffect(() => {
+    const save = () => {
+      const s = stateRef.current;
+      if (!s.currentSong) return;
+      const time = resumeRef.current?.time ?? audioRef.current?.currentTime ?? 0;
+      saveSession({ queue: s.queue, songId: s.currentSong.id, time, volume: s.volume });
+    };
+    save();
+    const id = setInterval(save, 5000);
+    window.addEventListener('pagehide', save);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener('pagehide', save);
+    };
+  }, [queue, currentId, volume]);
 
   // Lock-screen / hardware media keys (Media Session API) when available.
   const currentSong = state.currentSong;
@@ -401,7 +513,7 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const isLiked = useCallback((songId: string) => likedSongs.has(songId), [likedSongs]);
 
-  const duration = mediaDuration || state.currentSong?.duration || 0;
+  const duration = mediaDuration || (state.currentSong?.previewOnly ? 30 : state.currentSong?.duration) || 0;
 
   return (
     <PlayerContext.Provider
@@ -424,6 +536,13 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         toggleLike,
         isLiked,
         addToQueue,
+        playNext,
+        removeFromQueue,
+        moveInQueue,
+        clearQueue,
+        setUpcoming,
+        sleepTimer,
+        setSleepTimer,
       }}
     >
       {children}
