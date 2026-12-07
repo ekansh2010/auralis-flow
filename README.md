@@ -13,7 +13,7 @@
 ![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose-47A248?logo=mongodb&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-224_passing-2ea44f)
 
-### 🔗 [**Visit the live site →**](https://aurolis-steel.vercel.app)
+### 🔗 [**Visit the live site →**](https://aurolis-flow.vercel.app)
 
 <img src="docs/screenshots/home.webp" alt="Aurolis home screen" width="820" />
 

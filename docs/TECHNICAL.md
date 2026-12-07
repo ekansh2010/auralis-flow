@@ -1,6 +1,6 @@
 # Aurolis — music that moves with you
 
-**Live:** https://aurolis-steel.vercel.app · **API health:** https://aurolis-steel.vercel.app/api/health
+**Live:** https://aurolis-flow.vercel.app · **API health:** https://aurolis-flow.vercel.app/api/health
 
 Aurolis is a personalised, mood-driven, gesture-controlled music experience. Listeners browse a catalogue,
 pick a mood to get an instant mix, like songs with a swipe, build playlists, get "Made for You"
