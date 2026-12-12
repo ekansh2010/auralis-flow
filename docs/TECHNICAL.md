@@ -190,6 +190,8 @@ Other scripts:
 | `VITE_API_URL` | no | same origin | Only if the API is hosted on another origin |
 | `JAMENDO_CLIENT_ID` | no | — | Jamendo API client id. When set, Jamendo full-length CC tracks become the primary source |
 | `CRON_SECRET` | prod | — | Bearer secret for `GET /api/cron/sync` (Vercel Cron sends it automatically). Unset = endpoint always 401 |
+| `GEMINI_API_KEY` | no | — | Google Gemini key for Vibe Match. Unset = `POST /api/ai/vibe` returns 503 |
+| `GEMINI_MODEL` | no | `gemini-3.5-flash-lite` | Gemini model used for Vibe Match |
 | `MUSIC_LIVE_SEARCH` | no | `true` (false in tests) | Ask the live provider when a search has < 5 local matches, and store the results |
 | `ITUNES_COUNTRY` | no | `US` | iTunes storefront for searches |
 | `IMPORT_DNS_SERVERS` | no | — | Import script only: custom DNS servers (e.g. `8.8.8.8,1.1.1.1`) if `mongodb+srv` lookups fail locally |
@@ -330,3 +332,9 @@ Base path `/api`. Auth: `Authorization: Bearer <token>`. Errors: `{ "error": "me
 | Method | Path | | Notes |
 | --- | --- | --- | --- |
 | GET | `/cron/sync` | `Authorization: Bearer $CRON_SECRET` | incremental music sync (daily via `vercel.json` `crons`); 401 otherwise |
+
+### AI
+| Method | Path | | Notes |
+| --- | --- | --- | --- |
+| POST | `/ai/vibe` | — | `{text?: string ≤300, image?: base64 ≤3 MB, mimeType?: "image/jpeg"\|"image/png"\|"image/webp"}` (at least one of text/image) → `{vibe, songs}`. Gemini maps the input to weighted Aurolis moods, energy, catalogue genres, keywords and a 3-colour palette (`services/vibe.service.ts` → `readVibe`, output sanitised by `sanitizeVibe`). A deterministic ranker (`scoreSongs`: mood weight, energy fit, genre, keywords, popularity; max 2 songs per artist) picks up to 25 tracks, each with `reasons`. Own 4 MB JSON limit; 20 requests / 15 min per IP; 503 without `GEMINI_API_KEY`; model 429 → 429 |
+

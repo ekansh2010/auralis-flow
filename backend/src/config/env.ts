@@ -36,6 +36,9 @@ const EnvSchema = z.object({
   MUSIC_LIVE_SEARCH: z.string().optional(),
   /** iTunes storefront used for search (two-letter country code). */
   ITUNES_COUNTRY: z.string().trim().length(2).default("US"),
+  /** Google Gemini key for AI features (Vibe Match). Optional: without it, /api/ai returns 503. */
+  GEMINI_API_KEY: z.string().trim().optional(),
+  GEMINI_MODEL: z.string().trim().default("gemini-3.5-flash-lite"),
 });
 
 export type Env = Omit<z.infer<typeof EnvSchema>, "SEED_DEMO_DATA" | "RATE_LIMIT_ENABLED" | "LOG_LEVEL" | "MUSIC_LIVE_SEARCH"> & {
@@ -67,6 +70,7 @@ export const loadEnv = (source: NodeJS.ProcessEnv = process.env): Env => {
     MUSIC_LIVE_SEARCH: booleanFromEnv(!isTesting).parse(raw.MUSIC_LIVE_SEARCH),
     JAMENDO_CLIENT_ID: raw.JAMENDO_CLIENT_ID || undefined,
     CRON_SECRET: raw.CRON_SECRET || undefined,
+    GEMINI_API_KEY: raw.GEMINI_API_KEY || undefined,
   };
 
   if (isProduction) {

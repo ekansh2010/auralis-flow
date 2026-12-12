@@ -1,5 +1,6 @@
 import type {
   Artist,
+  VibeMatch,
   AuthResponse,
   CatalogStats,
   HistorySong,
@@ -134,4 +135,8 @@ export const api = {
     stats: () => request<UserStats>("GET", "/me/stats"),
   },
   recommendations: (limit = 8) => request<RecommendedSong[]>("GET", "/recommendations", { query: { limit } }),
+  ai: {
+    /** Photo (base64) and/or text → AI-read vibe + playlist. */
+    vibe: (body: { text?: string; image?: string; mimeType?: string }) => request<VibeMatch>("POST", "/ai/vibe", { body }),
+  },
 };

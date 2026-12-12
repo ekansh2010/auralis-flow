@@ -66,7 +66,10 @@ const SongCard = ({ song, index = 0, variant = 'grid', showReason, reason }: Son
             <p className="text-sm font-medium text-foreground truncate">{song.title}</p>
             <SourceBadge song={song} />
           </div>
-          <p className="text-xs text-muted-foreground truncate">{song.artist}</p>
+          <p className="text-xs text-muted-foreground truncate">
+            {song.artist}
+            {showReason && reason && <span className="text-primary/80"> · {reason}</span>}
+          </p>
         </div>
         <span className="hidden sm:block text-xs text-muted-foreground">{song.album}</span>
         <span className="text-xs text-muted-foreground">{formatPlays(song.plays)}</span>

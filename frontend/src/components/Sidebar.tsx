@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from 'react-router-dom';
-import { Home, Library, Disc3, Map as MapIcon, User, Palette, Music, LogIn, UserCircle, Search } from 'lucide-react';
+import { Home, Library, Disc3, Map as MapIcon, User, Palette, Music, LogIn, UserCircle, Search, Sparkles } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePanel } from '@/contexts/PanelContext';
 import { motion } from 'framer-motion';
@@ -7,6 +7,7 @@ import { motion } from 'framer-motion';
 const navItems = [
   { to: '/home', icon: Home, label: 'Home' },
   { to: '/map', icon: MapIcon, label: 'Mood Map' },
+  { to: '/vibe', icon: Sparkles, label: 'Vibe Match' },
   { to: '/library', icon: Library, label: 'Library' },
   { to: '/mood', icon: Disc3, label: 'Mood' },
   { to: '/profile', icon: User, label: 'Profile' },

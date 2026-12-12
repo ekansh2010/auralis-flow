@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Disc3, Heart, Home, Keyboard, Library, ListMusic, Map as MapIcon, Maximize2, Palette, Play, Radio, SkipForward, User } from 'lucide-react';
+import { Disc3, Heart, Home, Keyboard, Library, ListMusic, Map as MapIcon, Maximize2, Palette, Play, Radio, SkipForward, Sparkles, User } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { usePanel } from '@/contexts/PanelContext';
@@ -14,6 +14,7 @@ import Artwork from '@/components/Artwork';
 const PAGES = [
   { to: '/home', label: 'Home', icon: Home },
   { to: '/map', label: 'Mood Map', icon: MapIcon },
+  { to: '/vibe', label: 'Vibe Match: photo to playlist', icon: Sparkles },
   { to: '/mood', label: 'Moods', icon: Disc3 },
   { to: '/library', label: 'Library', icon: Library },
   { to: '/themes', label: 'Themes', icon: Palette },

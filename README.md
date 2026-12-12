@@ -11,7 +11,7 @@
 ![Vite](https://img.shields.io/badge/Vite-SPA-646CFF?logo=vite&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-API-000000?logo=express)
 ![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose-47A248?logo=mongodb&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-224_passing-2ea44f)
+![Tests](https://img.shields.io/badge/tests-235_passing-2ea44f)
 
 ### 🔗 [**Visit the live site →**](https://aurolis-flow.vercel.app)
 
@@ -33,6 +33,7 @@ Songs respond to **gestures**: swipe right to like, swipe left to skip or remove
 
 | | Feature | What it means for you |
 |---|---|---|
+| ✨ | **Vibe Match (AI)** | Show it a photo or describe the moment; AI reads the light, colours and setting and builds a matching mix, with the reason for every pick |
 | 🗺️ | **Mood Map** | Tap a feeling for a mix, or draw a line from how you feel to how you want to feel and get a setlist that follows it |
 | 📻 | **Song radio** | Turn any song into a queue of songs that feel the same |
 | 📋 | **Queue** | See, reorder, clear and save what plays next |
@@ -74,9 +75,10 @@ flowchart LR
 
 - **Frontend:** React, TypeScript, Vite, Tailwind CSS, Framer Motion, TanStack Query, shadcn/ui
 - **Backend:** Node.js, Express, MongoDB with Mongoose, Zod validation
+- **AI:** Google Gemini (multimodal: reads photos and text into Aurolis moods, energy, genres and colours) plus a deterministic ranker
 - **Music sources:** Jamendo API (full tracks) and iTunes Search API (previews)
 - **Security:** bcrypt passwords, JWT logins with token revocation, Helmet, rate limiting
-- **Quality:** 224 automated tests with Vitest and Supertest
+- **Quality:** 235 automated tests with Vitest and Supertest
 - **Hosting:** Vercel, with a daily scheduled music sync
 
 ## 📁 Project structure

@@ -14,6 +14,7 @@ import Home from "./pages/Home";
 import Library from "./pages/Library";
 import MoodSelector from "./pages/MoodSelector";
 import MoodMap from "./pages/MoodMap";
+import VibeMatch from "./pages/VibeMatch";
 import ThemeStudio from "./pages/ThemeStudio";
 import Profile from "./pages/Profile";
 import Auth from "./pages/Auth";
@@ -38,6 +39,7 @@ const App = () => (
                   <Route path="/library" element={<Library />} />
                   <Route path="/mood" element={<MoodSelector />} />
                   <Route path="/map" element={<MoodMap />} />
+                  <Route path="/vibe" element={<VibeMatch />} />
                   <Route path="/themes" element={<ThemeStudio />} />
                   <Route path="/profile" element={<Profile />} />
                 </Route>

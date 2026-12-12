@@ -27,6 +27,28 @@ export interface Song {
   tags?: string[];
 }
 
+/** AI reading of a photo or sentence (POST /api/ai/vibe). */
+export interface Vibe {
+  title: string;
+  description: string;
+  seen: string;
+  moods: { id: string; weight: number }[];
+  energy: number;
+  genres: string[];
+  keywords: string[];
+  palette: string[];
+}
+
+export interface VibeSong extends Song {
+  /** Why the ranker picked it, e.g. ["Calm", "Acoustic", "rain"]. */
+  reasons: string[];
+}
+
+export interface VibeMatch {
+  vibe: Vibe;
+  songs: VibeSong[];
+}
+
 export interface RecommendedSong extends Song {
   reason: string;
 }

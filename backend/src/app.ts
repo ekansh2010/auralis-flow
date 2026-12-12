@@ -11,6 +11,7 @@ import songRoutes from "./routes/songs.routes.js";
 import playlistRoutes from "./routes/playlists.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
 import cronRoutes from "./routes/cron.routes.js";
+import aiRoutes from "./routes/ai.routes.js";
 import { artistRouter, moodRouter, statsRouter } from "./routes/catalog.routes.js";
 import { meRouter, recommendationRouter } from "./routes/library.routes.js";
 import { apiLimiter } from "./middleware/rateLimit.middleware.js";
@@ -56,7 +57,9 @@ export const createApp = (options: AppOptions = {}): Express => {
   app.use(cors(buildCorsOptions()));
   app.use(compression());
   if (!isTest) app.use(requestLogger);
-  app.use(express.json({ limit: "100kb" }));
+  // /api/ai/vibe accepts photos, so it parses its own (larger) JSON body in ai.routes.ts.
+  const jsonBody = express.json({ limit: "100kb" });
+  app.use((req, res, next) => (req.path.startsWith("/api/ai/") ? next() : jsonBody(req, res, next)));
   app.use(express.urlencoded({ extended: false, limit: "100kb" }));
 
   // Health checks (both paths, since Vercel only routes /api/* to the function).
@@ -95,6 +98,7 @@ export const createApp = (options: AppOptions = {}): Express => {
   app.use("/api/recommendations", recommendationRouter);
   app.use("/api/admin", adminRoutes);
   app.use("/api/cron", cronRoutes);
+  app.use("/api/ai", aiRoutes);
   app.use("/api", apiNotFound);
 
   // Optional SPA hosting for single-server deployments (Docker/Render/Railway).

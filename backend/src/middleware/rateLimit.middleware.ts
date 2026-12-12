@@ -22,3 +22,6 @@ export const authLimiter = limiter({ windowMs: 15 * 60 * 1000, limit: 20, skipSu
 
 /** Write endpoints (likes, playlists, play events). */
 export const writeLimiter = limiter({ windowMs: 15 * 60 * 1000, limit: 300 });
+
+/** AI endpoints call a paid model, so they get a much tighter budget. */
+export const aiLimiter = limiter({ windowMs: 15 * 60 * 1000, limit: 20 });
