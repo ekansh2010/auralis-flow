@@ -31,7 +31,7 @@ const songFields = {
   duration: z.number().int().min(1).max(60 * 60 * 3),
   coverGradient: cssGradient,
   genre: z.string().trim().min(1).max(50),
-  moods: z.array(slugId).max(10).default([]),
+  moods: z.array(slugId).max(10),
   year: z.number().int().min(1900).max(currentYear + 1),
   audioUrl: httpsUrl.nullable(),
   previewOnly: z.boolean(),
@@ -46,6 +46,7 @@ export const createSongSchema = z
   .object({
     id: slugId.optional(),
     ...requiredSongFields,
+    moods: requiredSongFields.moods.default([]),
     audioUrl: audioUrl.optional(),
     previewOnly: previewOnly.optional(),
     artworkUrl: artworkUrl.optional(),
@@ -55,6 +56,8 @@ export const createSongSchema = z
     plays: z.number().int().min(0).default(0),
   })
   .strict();
+// Update schemas are built from fields with no .default(): zod 4 applies defaults inside
+// .partial(), which would overwrite stored values on every PATCH.
 export const updateSongSchema = z
   .object({ ...songFields, plays: z.number().int().min(0) })
   .partial()
@@ -65,9 +68,11 @@ const artistFields = {
   name: z.string().trim().min(1).max(100),
   genre: z.string().trim().min(1).max(50),
   avatarGradient: cssGradient,
-  monthlyListeners: z.number().int().min(0).default(0),
+  monthlyListeners: z.number().int().min(0),
 };
-export const createArtistSchema = z.object({ id: slugId.optional(), ...artistFields }).strict();
+export const createArtistSchema = z
+  .object({ id: slugId.optional(), ...artistFields, monthlyListeners: artistFields.monthlyListeners.default(0) })
+  .strict();
 export const updateArtistSchema = z
   .object(artistFields)
   .partial()
@@ -77,11 +82,13 @@ export const updateArtistSchema = z
 const moodFields = {
   name: z.string().trim().min(1).max(40),
   emoji: z.string().trim().min(1).max(16),
-  description: z.string().trim().max(200).default(""),
+  description: z.string().trim().max(200),
   gradient: cssGradient,
-  order: z.number().int().min(0).max(1000).default(0),
+  order: z.number().int().min(0).max(1000),
 };
-export const createMoodSchema = z.object({ id: slugId, ...moodFields }).strict();
+export const createMoodSchema = z
+  .object({ id: slugId, ...moodFields, description: moodFields.description.default(""), order: moodFields.order.default(0) })
+  .strict();
 export const updateMoodSchema = z
   .object(moodFields)
   .partial()

@@ -111,6 +111,14 @@ describe("admin song management", () => {
     expect((await api().get(`/api/songs/${created.body.id}`)).status).toBe(404);
   });
 
+  it("a partial update leaves every other field as stored", async () => {
+    const admin = await registerAdmin();
+    const created = await api().post("/api/songs").set(auth(admin.token)).send(newSong);
+    const updated = await api().patch(`/api/songs/${created.body.id}`).set(auth(admin.token)).send({ title: "Renamed" });
+    expect(updated.status).toBe(200);
+    expect(updated.body).toMatchObject({ title: "Renamed", moods: ["happy"], album: "Fresh", duration: 200 });
+  });
+
   it("validates song payloads", async () => {
     const admin = await registerAdmin();
     expect((await api().post("/api/songs").set(auth(admin.token)).send({ ...newSong, artistId: "ghost" })).status).toBe(400);

@@ -34,6 +34,8 @@ describe("artists", () => {
 
     const updated = await api().patch(`/api/artists/${created.body.id}`).set(auth(admin.token)).send({ monthlyListeners: 42 });
     expect(updated.body.monthlyListeners).toBe(42);
+    const renamed = await api().patch(`/api/artists/${created.body.id}`).set(auth(admin.token)).send({ name: "Night Owls" });
+    expect(renamed.body).toMatchObject({ name: "Night Owls", monthlyListeners: 42 });
 
     expect((await api().delete(`/api/artists/${created.body.id}`).set(auth(admin.token))).status).toBe(204);
     expect((await api().delete(`/api/artists/${created.body.id}`).set(auth(admin.token))).status).toBe(404);
@@ -74,6 +76,9 @@ describe("moods", () => {
 
     const updated = await api().patch("/api/moods/happy").set(auth(admin.token)).send({ description: "Sunny" });
     expect(updated.body).toMatchObject({ description: "Sunny", songCount: expect.any(Number) });
+    const reordered = await api().patch("/api/moods/happy").set(auth(admin.token)).send({ order: 7 });
+    expect(reordered.status).toBe(200);
+    expect(reordered.body.description).toBe("Sunny");
 
     expect((await api().delete("/api/moods/happy").set(auth(admin.token))).status).toBe(204);
     expect(await Song.countDocuments({ moods: "happy" })).toBe(0);
